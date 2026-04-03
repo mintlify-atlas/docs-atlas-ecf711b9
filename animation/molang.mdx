@@ -1,0 +1,161 @@
+---
+title: Molang
+description: Use Molang expressions in keyframe values to create dynamic, data-driven animations that respond to game state.
+---
+
+**Molang** is a lightweight math and data-query expression language developed for Minecraft Bedrock Edition. In Blockbench, you can type Molang expressions directly into keyframe value fields instead of plain numbers. This lets you create animations that respond to in-game conditions such as movement speed, health, or elapsed time.
+
+<Note>
+  Molang is specific to Minecraft Bedrock Edition. If you are creating Java Edition animations (for example for Blockbench model formats that target Java mods), Molang expressions will not be evaluated in-game and you should use plain numbers instead.
+</Note>
+
+## Basic syntax
+
+Molang expressions are written as mathematical formulas. They can include:
+
+- **Numbers**: `1.0`, `-0.5`, `42`
+- **Arithmetic operators**: `+`, `-`, `*`, `/`
+- **Query functions**: `q.life_time`, `q.ground_speed`
+- **Math functions**: `math.sin()`, `math.cos()`, `math.abs()`
+- **Variables**: `v.my_variable` (custom variables defined in your entity's behavior files)
+- **Temporary variables**: `t.temp_value` (local scratch variables within an expression)
+- **Conditional (ternary)**: `condition ? value_if_true : value_if_false`
+
+Expressions are evaluated each frame during playback to produce the keyframe's effective value.
+
+## Common query functions
+
+These are the most frequently used queries when writing bone animations for Bedrock entities:
+
+| Query | Description |
+|---|---|
+| `q.life_time` | Seconds elapsed since the entity spawned. Equivalent to wall-clock time. |
+| `q.anim_time` | Seconds elapsed within the current animation. Resets when the animation loops. |
+| `q.modified_distance_moved` | Distance the entity has moved since last tick, scaled by movement speed. Useful for walk cycles. |
+| `q.ground_speed` | The entity's horizontal movement speed. |
+| `q.vertical_speed` | The entity's vertical movement speed. |
+| `q.is_on_ground` | Returns `1` when the entity is on the ground, `0` otherwise. |
+| `q.is_moving` | Returns `1` when the entity is moving, `0` when stationary. |
+| `q.body_y_rotation` | The entity's body yaw rotation in degrees. |
+| `q.head_x_rotation` | The entity's head pitch rotation in degrees. |
+| `q.head_y_rotation` | The entity's head yaw rotation in degrees. |
+| `q.health` | The entity's current health value. |
+| `q.is_baby` | Returns `1` if the entity is a baby variant. |
+
+<Tip>
+  You can use the shorthand prefix `q.` in place of `query.` — they are equivalent. For example, `q.life_time` and `query.life_time` produce the same result.
+</Tip>
+
+## Math functions
+
+The `math` namespace (shorthand `m`) provides common mathematical operations:
+
+| Function | Description |
+|---|---|
+| `math.sin(value)` | Sine of `value` in degrees. |
+| `math.cos(value)` | Cosine of `value` in degrees. |
+| `math.abs(value)` | Absolute value. |
+| `math.floor(value)` | Rounds down to the nearest integer. |
+| `math.ceil(value)` | Rounds up to the nearest integer. |
+| `math.round(value)` | Rounds to the nearest integer. |
+| `math.clamp(value, min, max)` | Clamps `value` between `min` and `max`. |
+| `math.lerp(start, end, t)` | Linearly interpolates between `start` and `end` by factor `t` (0–1). |
+| `math.sqrt(value)` | Square root. |
+| `math.pow(base, exponent)` | Raises `base` to `exponent`. |
+| `math.pi` | The constant π (approximately 3.14159). |
+| `math.random(low, high)` | Returns a random number between `low` and `high`. |
+| `math.mod(value, denominator)` | Returns the remainder of `value / denominator`. |
+
+## Using Molang in keyframe values
+
+To enter a Molang expression in a keyframe:
+
+<Steps>
+  <Step title="Select a keyframe">
+    In the timeline, click a keyframe diamond to select it. Its values appear in the **Keyframe** panel on the left sidebar.
+  </Step>
+  <Step title="Click a value field">
+    Click the X, Y, or Z input field in the Keyframe panel for the axis you want to animate.
+  </Step>
+  <Step title="Type the expression">
+    Replace the number with a Molang expression. For example, type `math.sin(q.life_time * 90) * 20` to create a sinusoidal oscillation.
+  </Step>
+  <Step title="Preview">
+    Press **Space** or click **Play** in the timeline. Blockbench evaluates the expression each frame and updates the viewport.
+  </Step>
+</Steps>
+
+You can also right-click a value field and choose **Expression editor** to open a larger editor with syntax highlighting, autocomplete, and basic validation.
+
+## Practical examples
+
+### Continuous idle oscillation
+
+Rotates a bone back and forth using a sine wave based on elapsed time:
+
+```molang
+math.sin(q.life_time * 90) * 5
+```
+
+This produces a ±5 degree oscillation that completes one full cycle per 4 seconds (`360 / 90 = 4`).
+
+### Walking leg animation
+
+Drives leg rotation based on horizontal movement distance so legs swing proportionally to walking speed:
+
+```molang
+math.sin(q.modified_distance_moved * 38.17) * 40
+```
+
+The multiplier `38.17` converts distance into a frequency that approximates a natural walking cycle at default Minecraft walking speed. The `* 40` sets the maximum swing angle to 40 degrees.
+
+For the opposite leg, negate the expression:
+
+```molang
+-math.sin(q.modified_distance_moved * 38.17) * 40
+```
+
+### Conditional expression
+
+Shows a value only when the entity is on the ground:
+
+```molang
+q.is_on_ground ? 45 : 0
+```
+
+Returns `45` when the entity is on the ground, `0` otherwise.
+
+### Clamped speed-based animation
+
+Scales animation intensity with movement speed, capped at a maximum:
+
+```molang
+math.clamp(q.ground_speed * 10, 0, 30)
+```
+
+Returns a value between 0 and 30 proportional to speed.
+
+## Animation-level Molang properties
+
+Molang expressions can also be set on the animation itself, not just on individual keyframes. In the animation's **Properties** dialog you can set:
+
+| Property | Description |
+|---|---|
+| **Anim time update** | Overrides how animation time advances each frame. Use `q.anim_time + q.delta_time` for the default behavior. |
+| **Blend weight** | Scales this animation's contribution when multiple animations are playing simultaneously. |
+| **Start delay** | A Molang expression that delays the animation start. |
+| **Loop delay** | A Molang expression evaluated between loop iterations (only applies when loop mode is **Loop**). |
+
+## Molang editor
+
+Blockbench includes a built-in Molang editor with:
+
+- **Syntax highlighting**: Keywords, query functions, and math functions are color-coded.
+- **Autocomplete**: Start typing a query or function name and press **Tab** to complete it. Autocomplete covers all standard Bedrock query functions and the current project's custom variables.
+- **Validation**: Blockbench flags common syntax errors such as mismatched parentheses, adjacent operators without operands, and invalid characters.
+
+The validator runs automatically in the background and reports issues in the **Validator** panel. Click **Reveal keyframe** in a validator message to jump directly to the offending keyframe.
+
+<Warning>
+  Blockbench validates Molang syntax but cannot check whether a query is supported by the specific Minecraft version your pack targets. Consult the Bedrock documentation for query availability per version.
+</Warning>

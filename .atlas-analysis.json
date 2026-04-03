@@ -1,0 +1,116 @@
+{
+  "projectType": "saas",
+  "projectName": "Blockbench",
+  "projectDescription": "A free, open-source low-poly 3D model editor with pixel-art textures, built for Minecraft and other games, featuring a plugin system and multiple export formats.",
+  "theme": "almond",
+  "primaryColor": "#1a2837",
+  "lightColor": "#848c93",
+  "darkColor": "#cbced0",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "User Guide",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/model-formats",
+              "concepts/outliner",
+              "concepts/textures",
+              "concepts/modes"
+            ]
+          },
+          {
+            "group": "Modeling",
+            "pages": [
+              "modeling/cubes-and-meshes",
+              "modeling/uv-mapping",
+              "modeling/groups-and-bones"
+            ]
+          },
+          {
+            "group": "Animation",
+            "pages": [
+              "animation/keyframes",
+              "animation/timeline",
+              "animation/molang"
+            ]
+          },
+          {
+            "group": "Customization & Plugins",
+            "pages": [
+              "customization/themes",
+              "customization/settings",
+              "customization/plugins-overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Plugin Development",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "plugins/introduction",
+              "plugins/quickstart",
+              "plugins/plugin-structure"
+            ]
+          },
+          {
+            "group": "API Reference",
+            "pages": [
+              "plugins/api/blockbench-object",
+              "plugins/api/actions-and-menus",
+              "plugins/api/dialogs-and-forms",
+              "plugins/api/formats-and-codecs",
+              "plugins/api/events"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "plugins/advanced/custom-elements",
+              "plugins/advanced/undo-system",
+              "plugins/advanced/publishing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Low-poly 3D modeling with cube and mesh primitives",
+    "Dedicated Minecraft Java and Bedrock Edition model formats",
+    "Built-in UV mapping and pixel-art texture painting",
+    "Keyframe-based animation with Molang expression support",
+    "JavaScript plugin system for extending functionality",
+    "Multiple export formats (bbmodel, OBJ, glTF, and more)",
+    "Available as Electron desktop app and progressive web app",
+    "Customizable themes, toolbars, and keybindings"
+  ],
+  "publicApiSurface": [
+    "Blockbench (global object — events, UI utilities, file I/O)",
+    "Plugin (class for registering plugins via new Plugin(options))",
+    "Action / Tool / Toggle / Widget (UI bar item classes)",
+    "Dialog (modal dialog with forms and custom content)",
+    "ModelFormat (class for registering custom model formats)",
+    "Codec (class for import/export codecs)",
+    "Cube / Mesh / Group / Locator (outliner element types)",
+    "Animation / Keyframe (animation data classes)",
+    "Texture (texture management class)",
+    "Mode (editor mode class)",
+    "Panel (custom sidebar panel class)",
+    "Settings / Setting (user-configurable settings)",
+    "Undo.initEdit / Undo.finishEdit (undo/redo integration)",
+    "Blockbench.on / Blockbench.dispatchEvent (event system)"
+  ]
+}

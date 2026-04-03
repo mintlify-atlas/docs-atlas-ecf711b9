@@ -1,0 +1,80 @@
+---
+title: "Introduction to plugin development"
+description: "Learn what Blockbench plugins are, what they can do, and how the plugin API works."
+---
+
+Blockbench plugins are JavaScript files that run inside Blockbench and extend its functionality. You can add new model formats, toolbar actions, menu items, dialogs, panels, texture tools, and more — all through a clean API that the host application exposes.
+
+## Where plugins run
+
+Plugins work in both the desktop app (Electron) and the web app at [web.blockbench.net](https://web.blockbench.net). You control this with the `variant` field in your plugin options:
+
+| Value | Where it runs |
+|-------|---------------|
+| `'both'` | Desktop and web app |
+| `'desktop'` | Electron app only |
+| `'web'` | Web app only |
+
+Use `'desktop'` when your plugin needs Node.js APIs such as the file system. Use `'both'` for everything else.
+
+## What plugins can do
+
+- **Add model formats** — define new file formats Blockbench can open, export, and display
+- **Add actions and menus** — extend the toolbar, menu bar, and context menus with custom entries
+- **Create dialogs and forms** — build interactive UI for settings, input, and confirmations
+- **Add panels** — insert new sidebar panels into the Blockbench interface
+- **Add texture tools** — create custom painting and texture generation tools
+- **Integrate external services** — connect to APIs, game engines, or asset pipelines
+
+## The plugin API
+
+The API consists of the global `Blockbench` object and a set of classes you use to build functionality. You never import anything — all of these are available as globals inside a plugin file.
+
+Key globals include:
+
+- `Blockbench` — core events, dialogs, notifications, version info
+- `BBPlugin` — the class you use to register your plugin
+- `Action` — toolbar buttons and menu entries
+- `Dialog` — modal dialogs with form fields
+- `ModelFormat` — custom file formats
+- `Panel` — sidebar panels
+- `Menu` — custom menus
+
+## TypeScript types
+
+If you prefer TypeScript or want autocomplete in your editor, install the official type definitions:
+
+```bash
+npm install blockbench-types
+```
+
+Add a `jsconfig.json` or `tsconfig.json` that references the types, and you get full IntelliSense for every class and option.
+
+## Lifecycle hooks
+
+Every plugin has four lifecycle hooks you can define:
+
+| Hook | When it runs |
+|------|-------------|
+| `onload()` | Every time the plugin loads — use this to register actions, formats, and menus |
+| `onunload()` | Every time the plugin unloads — remove everything you added in `onload` |
+| `oninstall()` | Once, when the user installs the plugin from the store |
+| `onuninstall()` | Once, when the user uninstalls the plugin |
+
+<Warning>
+Everything you add in `onload` must be removed in `onunload`. Failing to do so causes duplicate registrations and memory leaks when the plugin is reloaded.
+</Warning>
+
+## How plugins are distributed
+
+- **Plugin store** — the official store at [github.com/JannisX11/blockbench-plugins](https://github.com/JannisX11/blockbench-plugins). Users browse and install plugins directly inside Blockbench.
+- **Side-loading** — during development, load a local `.js` file via **File > Plugins > Load Plugin from File**.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/plugins/quickstart">
+    Build and test a working plugin in minutes.
+  </Card>
+  <Card title="Plugin structure" icon="file-code" href="/plugins/plugin-structure">
+    Understand the anatomy of a plugin file and all available options.
+  </Card>
+</CardGroup>

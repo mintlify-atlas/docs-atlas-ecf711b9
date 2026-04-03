@@ -1,0 +1,125 @@
+---
+title: "Themes"
+description: "Change the visual appearance of the Blockbench interface using built-in themes, community themes, or your own custom theme."
+---
+
+Themes control the colors, fonts, and visual style of the Blockbench interface. You can choose from built-in themes, download community themes, or build your own from scratch.
+
+## Opening the themes panel
+
+Go to **File > Preferences > Themes** to open the Themes dialog. You can also reach it from the **Themes** button in the Settings window.
+
+The dialog has a sidebar with four sections: **Select**, **Options**, **Color**, and **CSS**.
+
+## Built-in themes
+
+Blockbench ships with three built-in themes:
+
+- **Default (Dark)** — the standard dark interface with a blue accent color
+- **Default (Light)** — a light-colored variant of the same layout
+- **Contrast** — a high-contrast dark theme with visible borders around UI panels
+
+Click any theme in the **Select** page to apply it immediately.
+
+## Installing a community theme
+
+Community themes are distributed as `.bbtheme` files. You can find them on the [Blockbench Discord server](https://discord.gg/fZQbxbg) in the `#themes` channel, or in the [blockbench-themes repository](https://github.com/JannisX11/blockbench-themes).
+
+<Steps>
+  <Step title="Download a .bbtheme file">
+    Save the `.bbtheme` file to your computer from the source of your choice.
+  </Step>
+  <Step title="Open the Themes dialog">
+    Go to **File > Preferences > Themes**.
+  </Step>
+  <Step title="Load the theme">
+    Click the **Import** button (folder icon) in the sidebar actions, then select the `.bbtheme` file. The theme loads immediately and appears in your theme list.
+
+    You can also drag and drop a `.bbtheme` file directly onto the Blockbench window to load it.
+  </Step>
+</Steps>
+
+<Note>
+  Themes loaded from files are remembered between sessions. Right-click a file-based theme in the list to open it in your file manager, reload it from disk, or remove it.
+</Note>
+
+### Repository themes
+
+When you open the Themes dialog while online, Blockbench fetches the latest themes from the [blockbench-themes](https://github.com/JannisX11/blockbench-themes) repository and shows them alongside your local themes. Repository themes are marked with a globe icon. Selecting one downloads and applies it automatically, and Blockbench checks for updates each time you start.
+
+## What themes control
+
+A theme can customize the following aspects of the interface:
+
+| Color variable | What it affects |
+|---|---|
+| `ui` | Main panel and sidebar backgrounds |
+| `back` | Page/viewport background |
+| `dark` | Deepest background surfaces |
+| `border` | Panel borders |
+| `selected` | Selected item highlights |
+| `elevated` | Floating surfaces such as dialogs |
+| `button` | Button backgrounds |
+| `bright_ui` | Bright surface used for contrast elements |
+| `accent` | Accent color for active elements, links, and highlights |
+| `accent_text` | Text color drawn on top of accent-colored backgrounds |
+| `frame` | Outer application frame |
+| `text` | Primary text color |
+| `light` | Light text or icon color |
+| `bright_ui_text` | Text drawn on bright UI surfaces |
+| `subtle_text` | Secondary and disabled text |
+| `grid` | 3D viewport grid lines |
+| `wireframe` | Wireframe overlay color |
+| `checkerboard` | Transparent texture background |
+
+Themes can also set custom fonts for the main UI (`main_font`), headings (`headline_font`), and code blocks (`code_font`), and can add arbitrary CSS for more advanced changes.
+
+## Creating a custom theme
+
+You can create your own theme by editing an existing one. Any edits you make to a built-in or repository theme automatically create a copy named "Copy of [theme name]", leaving the original intact.
+
+<Steps>
+  <Step title="Select a base theme">
+    In **File > Preferences > Themes**, click the theme you want to start from.
+  </Step>
+  <Step title="Customize colors">
+    Switch to the **Color** page in the sidebar. Click any color swatch to open a color picker, choose a new color, and see the change applied live.
+  </Step>
+  <Step title="Set options and fonts">
+    Switch to the **Options** page to change the theme name, author name, version, custom fonts, and whether to show borders around panels.
+  </Step>
+  <Step title="Add custom CSS (optional)">
+    Switch to the **CSS** page to write additional CSS rules that apply on top of the color variables. This is useful for layout tweaks or advanced styling.
+  </Step>
+  <Step title="Export the theme">
+    Click the **Export** button (palette icon) in the sidebar actions. Blockbench saves a `.bbtheme` file that you can share with others or load on another machine.
+  </Step>
+</Steps>
+
+<Tip>
+  To iterate quickly, right-click a file-based theme in the theme list and enable **Watch for changes**. Blockbench will automatically reload the theme whenever you save the file in an external editor.
+</Tip>
+
+## The .bbtheme file format
+
+A `.bbtheme` file is a plain-text CSS file. You can open and edit it in any text editor. The file begins with a CSS comment block containing metadata key-value pairs, followed by a `body { }` block that sets the CSS custom properties for each color slot.
+
+```css
+/*
+id: my_theme
+name: My Theme
+author: Your Name
+version: 1.0.0
+borders: false
+*/
+body {
+  --color-ui: #1e2127;
+  --color-back: #181b1f;
+  --color-accent: #3e90ff;
+  /* ... other color variables ... */
+}
+
+/* Additional CSS rules below */
+```
+
+The comment block sets the theme's `id`, display name, author, and version. The `body { }` block defines CSS custom properties for each color slot. Any CSS after the `body` block is injected into the interface as-is.

@@ -1,97 +1,59 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Blockbench Documentation"
+description: "Free, open-source low-poly 3D model editor for Minecraft, games, and pixel-art projects."
 ---
 
-## Setting up
+Blockbench is a free and open-source 3D model editor built for low-poly models with pixel-art textures. Whether you're creating Minecraft mods, designing assets for indie games, or building custom 3D printed objects, Blockbench gives you a modern, beginner-friendly interface with advanced tools for experienced artists.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download Blockbench for Windows, macOS, Linux, or use it directly in your browser.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Create your first model in minutes with step-by-step guidance.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Model Formats" icon="cube" href="/concepts/model-formats">
+    Learn about Blockbench's supported formats — from Minecraft Bedrock to generic glTF.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Plugin Development" icon="plug" href="/plugins/introduction">
+    Extend Blockbench with JavaScript plugins using the full API.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do with Blockbench
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="3D Modeling" icon="shapes" href="/modeling/cubes-and-meshes">
+    Build models with cubes, meshes, and bones. Rotate, scale, and position elements with precision using the built-in tools.
+  </Card>
+  <Card title="UV Mapping & Texturing" icon="paintbrush" href="/modeling/uv-mapping">
+    Map textures onto your models with box UV or per-face UV, and paint directly inside Blockbench's texture editor.
+  </Card>
+  <Card title="Animation" icon="film" href="/animation/keyframes">
+    Create smooth keyframe animations with the built-in timeline. Use Molang expressions for dynamic, data-driven effects.
+  </Card>
+  <Card title="Plugins & Customization" icon="puzzle-piece" href="/customization/plugins-overview">
+    Install community plugins from the built-in store, or write your own to add new formats, tools, and workflows.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started
 
-## Need inspiration?
+<Steps>
+  <Step title="Download or open Blockbench">
+    [Download the desktop app](https://www.blockbench.net/downloads) for Windows, macOS, or Linux — or open the [web app](https://web.blockbench.net) directly in your browser with no installation required.
+  </Step>
+  <Step title="Choose a model format">
+    On the start screen, select a format that matches your target platform — such as **Bedrock Entity** for Minecraft Bedrock Edition or **Generic Model** for general use. Each format unlocks specific features tailored to that platform.
+  </Step>
+  <Step title="Build your model">
+    Add cubes or mesh elements from the toolbar, position them in the 3D viewport, and assign textures using the UV editor. Use the **Outliner** panel to organize your elements into groups and bones.
+  </Step>
+  <Step title="Export and use your model">
+    When your model is ready, export it via **File → Export** in the format you need. Blockbench supports `.bbmodel`, Minecraft Bedrock/Java formats, OBJ, glTF, and more.
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Blockbench is completely free. All assets you create — models, textures, animations — belong to you.
+</Note>

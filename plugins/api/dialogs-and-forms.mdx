@@ -1,0 +1,444 @@
+---
+title: "Dialogs and forms"
+description: "Reference for Dialog, form elements, and the showMessageBox quick helper."
+---
+
+Blockbench's dialog system lets you build modal UI panels with form inputs, custom HTML, toolbars, and sidebar pages. The `Dialog` class handles layout and lifecycle. Form fields are declared as a plain object whose keys become the result keys.
+
+---
+
+## Dialog
+
+```typescript
+new Dialog(id: string, options: DialogOptions)
+new Dialog(options: DialogOptions)  // id can be embedded in options
+```
+
+<ParamField path="id" type="string">
+  Unique HTML ID for the dialog element. You can also pass `id` inside `options`.
+</ParamField>
+
+<ParamField path="options" type="DialogOptions" required>
+  <Expandable title="DialogOptions">
+    <ParamField path="title" type="string" required>
+      Dialog title shown in the handle bar.
+    </ParamField>
+    <ParamField path="id" type="string">
+      Alternative to passing `id` as the first argument.
+    </ParamField>
+    <ParamField path="width" type="number">
+      Width of the dialog in pixels. Defaults to 540.
+    </ParamField>
+    <ParamField path="form" type="InputFormConfig">
+      Form definition object. Keys become result keys; values are [form element options](#form-elements). Use `'_'` as a value to render a horizontal rule separator.
+    </ParamField>
+    <ParamField path="lines" type="DialogLineOptions[]">
+      Array of `HTMLElement` nodes, label/widget pairs `{label, widget}`, or plain text strings to render in the dialog body.
+    </ParamField>
+    <ParamField path="buttons" type="string[]">
+      Button labels. Defaults to `['dialog.confirm', 'dialog.cancel']`. Pass `['dialog.close']` for a single-button dialog.
+    </ParamField>
+    <ParamField path="singleButton" type="boolean">
+      Shortcut to produce a single close button.
+    </ParamField>
+    <ParamField path="confirmIndex" type="number" default="0">
+      Index of the confirm button in `buttons`.
+    </ParamField>
+    <ParamField path="cancelIndex" type="number">
+      Index of the cancel button. Defaults to the last button.
+    </ParamField>
+    <ParamField path="onOpen" type="() => void">
+      Called when the dialog is shown.
+    </ParamField>
+    <ParamField path="onConfirm" type="(formResult: object, event: Event) => void | boolean">
+      Called when the confirm button is clicked. Receives the form result. Return `false` to prevent closing.
+    </ParamField>
+    <ParamField path="onCancel" type="(event: Event) => void | boolean">
+      Called when the dialog is cancelled. Return `false` to prevent closing.
+    </ParamField>
+    <ParamField path="onButton" type="(button_index: number, event?: Event) => void | boolean">
+      Called for any button click, after `onConfirm` or `onCancel`. Return `false` to prevent closing.
+    </ParamField>
+    <ParamField path="onFormChange" type="(form_result: object) => void">
+      Called every time any form field value changes.
+    </ParamField>
+    <ParamField path="onBuild" type="(object: HTMLElement) => void">
+      Called after the dialog DOM is constructed, before it is shown.
+    </ParamField>
+    <ParamField path="onResize" type="() => void">
+      Called when the dialog is resized.
+    </ParamField>
+    <ParamField path="cancel_on_click_outside" type="boolean" default="true">
+      Cancel the dialog when the user clicks outside it.
+    </ParamField>
+    <ParamField path="draggable" type="false">
+      Set to `false` to prevent the dialog from being dragged.
+    </ParamField>
+    <ParamField path="resizable" type="'x' | 'y' | 'xy' | boolean">
+      Axes on which the dialog can be resized by the user.
+    </ParamField>
+    <ParamField path="darken" type="boolean" default="true">
+      Show a dark backdrop behind the dialog.
+    </ParamField>
+    <ParamField path="sidebar" type="DialogSidebarOptions">
+      Adds a sidebar with pages and/or actions.
+    </ParamField>
+    <ParamField path="component" type="Vue.Component">
+      A Vue component to mount inside the dialog body.
+    </ParamField>
+    <ParamField path="part_order" type="string[]">
+      Controls the render order of `'form'`, `'lines'`, and `'component'` sections.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Methods
+
+**`dialog.show()`** — Opens the dialog. Builds the DOM on first call. Returns `this`.
+
+**`dialog.hide()`** — Hides the dialog without triggering confirm/cancel callbacks. Returns `this`.
+
+**`dialog.delete()`** — Removes the dialog DOM entirely and destroys the Vue component if present.
+
+**`dialog.confirm(event?)`** — Triggers the confirm flow programmatically.
+
+**`dialog.cancel(event?)`** — Triggers the cancel flow programmatically.
+
+**`dialog.setFormValues(values, update?)`** — Sets form field values by key. Pass `update: false` when calling from inside `onFormChange` to avoid infinite loops.
+
+<ParamField path="values" type="Record<string, any>" required>
+  Map of form field keys to new values.
+</ParamField>
+
+<ParamField path="update" type="boolean" default="true">
+  Whether to fire `onFormChange` after setting values.
+</ParamField>
+
+**`dialog.getFormResult()`** — Returns the current form values as an object.
+
+### Static properties
+
+**`Dialog.open`** — The currently open `Dialog` instance, or `null`.
+
+**`Dialog.stack`** — Array of open dialogs ordered by depth (stacked dialogs).
+
+---
+
+## Form elements
+
+Form fields are defined by passing a plain object to the `form` option. Each key maps to a `FormElementOptions` object describing one input field.
+
+```javascript
+form: {
+  name: { type: 'text', label: 'Name', value: 'my_model' },
+  size: { type: 'number', label: 'Size', value: 16, min: 1, max: 512 },
+  '_separator': '_',            // horizontal rule
+  visible: { type: 'checkbox', label: 'Visible', value: true },
+}
+```
+
+All element types accept these shared options:
+
+<ParamField path="label" type="string">
+  Label displayed to the left of the input. Translation keys are resolved.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Tooltip / help text shown behind a question-mark icon.
+</ParamField>
+
+<ParamField path="condition" type="ConditionResolvable">
+  Show or hide this field based on the current form values.
+</ParamField>
+
+<ParamField path="full_width" type="boolean">
+  Stretch the input across the full dialog width.
+</ParamField>
+
+<ParamField path="readonly" type="boolean">
+  Make the input non-editable.
+</ParamField>
+
+<ParamField path="toggle_enabled" type="boolean">
+  Add a checkbox that lets the user toggle the entire field on or off. When toggled off, the result value is `null`.
+</ParamField>
+
+---
+
+### `text`
+
+Single-line text input.
+
+<ParamField path="value" type="string">
+  Default text.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text shown when empty.
+</ParamField>
+
+---
+
+### `number`
+
+Numeric input with increment/decrement controls.
+
+<ParamField path="value" type="number">
+  Default value.
+</ParamField>
+
+<ParamField path="min" type="number">
+  Minimum allowed value.
+</ParamField>
+
+<ParamField path="max" type="number">
+  Maximum allowed value.
+</ParamField>
+
+<ParamField path="step" type="number">
+  Increment step.
+</ParamField>
+
+---
+
+### `checkbox`
+
+Boolean checkbox.
+
+<ParamField path="value" type="boolean">
+  Default checked state.
+</ParamField>
+
+<ParamField path="style" type="'checkbox' | 'toggle_switch'">
+  Visual style. Use `'toggle_switch'` for a pill-shaped toggle.
+</ParamField>
+
+---
+
+### `select`
+
+Dropdown selector.
+
+<ParamField path="value" type="string">
+  Key of the initially selected option.
+</ParamField>
+
+<ParamField path="options" type="Record<string, string | { name: string }> | (() => Record<string, string | { name: string }>)">
+  Map of option keys to display names, or a function returning such a map.
+</ParamField>
+
+---
+
+### `color`
+
+Color picker returning a tinycolor instance.
+
+<ParamField path="value" type="string">
+  Initial color as a hex string, e.g. `'#ff0000'`.
+</ParamField>
+
+---
+
+### `vector`
+
+Multi-component numeric input (default 3 components, for XYZ).
+
+<ParamField path="value" type="number[]">
+  Array of initial values, one per dimension.
+</ParamField>
+
+<ParamField path="dimensions" type="number" default="3">
+  Number of components.
+</ParamField>
+
+<ParamField path="min" type="number">
+  Minimum value for all components.
+</ParamField>
+
+<ParamField path="max" type="number">
+  Maximum value for all components.
+</ParamField>
+
+<ParamField path="linked_ratio" type="boolean">
+  When `true`, adds a lock button that scales all components proportionally.
+</ParamField>
+
+---
+
+### `range`
+
+Range slider.
+
+<ParamField path="value" type="number">
+  Initial value.
+</ParamField>
+
+<ParamField path="min" type="number">
+  Minimum value.
+</ParamField>
+
+<ParamField path="max" type="number">
+  Maximum value.
+</ParamField>
+
+<ParamField path="step" type="number">
+  Snap step.
+</ParamField>
+
+<ParamField path="editable_range_label" type="boolean">
+  When `true`, the displayed value is an editable numeric input.
+</ParamField>
+
+---
+
+### `textarea`
+
+Multi-line text area.
+
+<ParamField path="value" type="string">
+  Default text.
+</ParamField>
+
+<ParamField path="height" type="number" default="150">
+  Height of the textarea in pixels.
+</ParamField>
+
+<ParamField path="style" type="'code'">
+  Set to `'code'` for monospace code styling.
+</ParamField>
+
+---
+
+### `file`
+
+File picker. Returns the file path (desktop) or file content (web app).
+
+<ParamField path="value" type="string">
+  Initial file path.
+</ParamField>
+
+<ParamField path="extensions" type="string[]">
+  Allowed file extensions, e.g. `['png', 'jpg']`.
+</ParamField>
+
+<ParamField path="filetype" type="string">
+  Human-readable file type label shown in the file picker.
+</ParamField>
+
+---
+
+### `info`
+
+Non-interactive text block. Markdown is supported.
+
+<ParamField path="text" type="string" required>
+  Text content. Supports Markdown.
+</ParamField>
+
+---
+
+### `num_slider`
+
+An in-form `NumSlider` widget.
+
+<ParamField path="value" type="number">
+  Default value.
+</ParamField>
+
+<ParamField path="min" type="number">
+  Minimum value.
+</ParamField>
+
+<ParamField path="max" type="number">
+  Maximum value.
+</ParamField>
+
+<ParamField path="step" type="number" default="1">
+  Increment step.
+</ParamField>
+
+---
+
+## showMessageBox quick helper
+
+For simple confirmation dialogs you do not need a `Dialog` instance. Use `Blockbench.showMessageBox`:
+
+```javascript
+Blockbench.showMessageBox(
+  {
+    title: 'Overwrite file?',
+    message: 'A file with this name already exists.',
+    buttons: ['Overwrite', 'Cancel'],
+    confirm: 0,
+    cancel: 1,
+  },
+  (button) => {
+    if (button === 0) saveFile();
+  }
+);
+```
+
+See the [Blockbench object](/plugins/api/blockbench-object#blockbench-showmessagebox-options-cb) reference for the full `MessageBoxOptions` definition.
+
+---
+
+## Complete example
+
+```javascript
+BBPlugin.register('my_plugin', {
+  title: 'My Plugin',
+  author: 'Author',
+  description: 'Example dialog with a form.',
+  icon: 'tune',
+  version: '1.0.0',
+  variant: 'both',
+
+  onload() {
+    this.action = new Action('my_plugin_settings', {
+      name: 'My Plugin Settings',
+      icon: 'settings',
+      click: () => {
+        new Dialog({
+          id: 'my_plugin_settings',
+          title: 'My Plugin Settings',
+          form: {
+            output_format: {
+              type: 'select',
+              label: 'Output format',
+              value: 'json',
+              options: {
+                json: 'JSON',
+                binary: 'Binary',
+              },
+            },
+            scale: {
+              type: 'number',
+              label: 'Scale',
+              value: 1,
+              min: 0.01,
+              max: 100,
+              step: 0.01,
+            },
+            include_animations: {
+              type: 'checkbox',
+              label: 'Include animations',
+              value: true,
+            },
+          },
+          onConfirm(result) {
+            console.log('Format:', result.output_format);
+            console.log('Scale:', result.scale);
+            console.log('Animations:', result.include_animations);
+          },
+        }).show();
+      },
+    });
+
+    MenuBar.addAction(this.action, 'tools');
+  },
+
+  onunload() {
+    this.action.delete();
+  },
+});
+```

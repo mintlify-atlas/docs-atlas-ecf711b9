@@ -1,0 +1,123 @@
+---
+title: "Textures"
+description: "Textures are image files assigned to model faces. Blockbench includes a built-in pixel editor for painting directly on your model, and a Textures panel for managing all loaded images."
+keywords: ["textures", "uv mapping", "texture painting", "pixel editor", "texture panel", "layers", "animated textures"]
+---
+
+Textures in Blockbench are image files that wrap around your model. Each texture is loaded into the **Textures** panel and can be assigned to individual faces (or to the entire model in single-texture formats). Blockbench provides a built-in pixel editor for painting textures without leaving the application.
+
+## The Textures panel
+
+The **Textures** panel appears in the left sidebar and lists every texture currently loaded into the project. Each entry shows:
+
+- A thumbnail of the image
+- The texture name
+- An error indicator if the file cannot be found on disk or is too large (max 16 384 × 16 384 px)
+
+Click a texture to select it. The selected texture becomes the active texture for UV mapping and painting operations.
+
+## Creating a new texture
+
+<Steps>
+  <Step title="Open the create dialog">
+    Click the **+** button at the top of the **Textures** panel, or right-click inside the panel and choose **Create Texture**.
+  </Step>
+  <Step title="Set the dimensions">
+    Enter the width and height in pixels. Common sizes are 16×16, 32×32, and 64×64. In the web app, textures start as blank canvases stored internally (as Base64). In the desktop app you also set a save path.
+  </Step>
+  <Step title="Confirm">
+    Click **Confirm**. The new blank texture is added to the panel and assigned as the active texture.
+  </Step>
+</Steps>
+
+## Importing existing textures
+
+<Tabs>
+  <Tab title="Drag and drop">
+    Drag an image file (`.png` or `.tga`) directly onto the **Textures** panel or into the viewport.
+  </Tab>
+  <Tab title="Import button">
+    Click the import icon in the **Textures** panel toolbar and select a file from your file system.
+  </Tab>
+  <Tab title="Open from disk">
+    In the desktop app, Blockbench can link a texture to a file path on disk. When the file changes externally, Blockbench reloads it automatically.
+  </Tab>
+</Tabs>
+
+## Internal vs. linked textures
+
+| Mode | Where the image lives | When to use |
+|---|---|---|
+| **Internal** (bitmap) | Embedded in the `.bbmodel` file as Base64 | Web app; when you want a fully self-contained project file |
+| **Linked** | File path on disk; the `.bbmodel` stores the path | Desktop app; when the texture is edited by an external tool |
+
+The desktop app auto-detects whether a texture is saved to disk and treats it as linked. You can manually save an internal texture to disk via **right-click → Save Texture As**.
+
+## UV mapping
+
+UV mapping controls how texture pixels are placed on model faces. Blockbench supports two UV modes:
+
+- **Box UV** — automatically maps all six faces of a cube by wrapping the texture around the box. Enabled by default in Bedrock Entity models and OptiFine Entity models. The UV layout is determined by the cube size.
+- **Per-face UV** — each face has independent UV coordinates set in the UV editor. Used by Java Block/Item models and the Generic Model format.
+
+UV coordinates and UV mode are covered in depth in the [UV mapping](/modeling/uv-mapping) guide.
+
+## Texture painting
+
+Switch to **Paint mode** to activate the built-in pixel editor. You can paint directly on the 3D model surface or on the flat 2D texture view in the UV panel.
+
+Available paint tools include:
+
+- **Brush** — freehand pixel painting with configurable size and opacity
+- **Fill** — flood-fill a contiguous region with the current color
+- **Eraser** — set pixels to transparent
+- **Color picker** — sample a color from the texture
+- **Draw shape** — draw rectangles, ellipses, or lines
+
+<Tip>
+  Hold **Alt** while using the brush to sample a color from the texture under the cursor, temporarily acting as a color picker.
+</Tip>
+
+## Texture layers
+
+Textures can have multiple layers, similar to layers in a paint program. Layers are composited top-to-bottom. To enable layers, right-click a texture and choose **Enable Layers**.
+
+When layers are enabled, the texture is rendered as a flattened composite for export. Each layer has its own opacity and visibility toggle.
+
+<Note>
+  Layers are a Blockbench-only feature stored in the `.bbmodel` file. Exported textures (`.png`) are always flattened to a single image.
+</Note>
+
+## Animated textures
+
+In formats with `animated_textures` enabled (e.g., Bedrock Entity, Java Block/Item), Blockbench can detect flipbook-style animations: a tall texture that is divided into equal frames stacked vertically. The frame count is inferred from the ratio between the texture's pixel height and the project's UV height.
+
+For Java Block/Item models, `.mcmeta` sidecar files are supported (format feature `texture_mcmeta: true`) to configure frame timing.
+
+## Multiple textures
+
+A model can have more than one texture loaded at a time. How textures are assigned depends on the format:
+
+| Assignment mode | Format feature | Examples |
+|---|---|---|
+| **Per face** | (default) | Java Block/Item, Generic Model |
+| **Single texture** | `single_texture: true` | Bedrock Entity |
+| **Single texture (default, overridable)** | `single_texture_default: true` | Bedrock Block |
+| **Per group** | `per_group_texture: true` | OptiFine Entity |
+
+In per-face formats, you assign a texture by selecting faces in the UV editor and clicking the texture thumbnail in the **Textures** panel.
+
+## Saving textures
+
+<Tabs>
+  <Tab title="Desktop app">
+    Textures linked to a file path on disk are saved automatically when you save the project, or you can save them individually via **right-click → Save**. The keyboard shortcut **Ctrl + Shift + S** saves all textures.
+  </Tab>
+  <Tab title="Web app">
+    Textures are stored internally. Use **right-click → Export Texture** (or **Download**) to save an individual texture as a `.png` file. When you export the project, textures can be downloaded as a ZIP archive.
+  </Tab>
+</Tabs>
+
+<Warning>
+  In the web app, textures are not saved to disk automatically. Always export your textures before closing the browser tab to avoid losing unpersisted work.
+</Warning>

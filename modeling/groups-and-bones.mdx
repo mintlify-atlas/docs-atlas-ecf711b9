@@ -1,0 +1,132 @@
+---
+title: "Groups and bones"
+description: "Learn how to organize model elements into groups and set up a bone hierarchy for animations in Blockbench."
+---
+
+Groups (called **bones** in animation-enabled formats like Minecraft Bedrock Edition) are containers that hold cubes, meshes, and other groups. They define the hierarchical structure of your model and act as pivot points for rotation in animations.
+
+---
+
+## What groups do
+
+- **Organize elements**: A group keeps related cubes or meshes together in the Outliner. Selecting a group also selects all of its children.
+- **Define pivot points**: Every group has an **origin** — the point around which it (and all its children) rotate. In animations, this origin is the joint position.
+- **Enable animation targeting**: In bone-rig formats (Minecraft Bedrock Edition, OptiFine, and others), each group is a named bone that the animation system can target by name.
+- **Propagate transforms**: When you move or rotate a group, all child elements move with it, preserving their positions relative to the group's pivot.
+
+---
+
+## Creating a group
+
+There are two ways to create a group:
+
+**From the toolbar or menu:**
+Go to **Edit > Add Group** or press **Ctrl+G**. The new group is added at the root level or inside the currently selected group.
+
+**By grouping existing elements:**
+Select the elements you want to group, then press **Ctrl+Shift+G** or go to **Edit > Group Selected Elements**. Blockbench creates a new group containing the selected elements, positioned at the same level in the hierarchy.
+
+You can also right-click in the **Outliner** and choose **Add Group** from the context menu.
+
+---
+
+## Setting the pivot point
+
+The **origin** (pivot point) of a group is the most important property for animation. It determines the center of rotation when the bone is animated.
+
+<Steps>
+  <Step title="Select the group">
+    Click the group name in the Outliner to select it.
+  </Step>
+  <Step title="Open the group properties">
+    The **Origin** input appears in the right-side **Element** panel under the **Pivot Point** section when a group is selected.
+  </Step>
+  <Step title="Enter the pivot coordinates">
+    Type the X, Y, and Z coordinates for the pivot, or drag the **Pivot Point** gizmo in the viewport. Position the pivot at the joint location — for example, at the shoulder joint for an arm bone, or at the base of the head for a head bone.
+  </Step>
+</Steps>
+
+<Tip>
+In Blockbench's coordinate system, Y is up. Place the pivot at the anatomical joint: the shoulder for an arm, the hip for a leg, the neck connection for a head.
+</Tip>
+
+---
+
+## Parenting elements
+
+To parent an element to a group, drag it onto the group name in the Outliner. The element becomes a child of the group and will move and rotate with it.
+
+To move an element out of a group, drag it above or below the group in the Outliner to place it at the parent level.
+
+You can nest groups inside other groups to build multi-level hierarchies, such as an upper arm bone that parents a lower arm bone.
+
+---
+
+## Naming bones
+
+In animation-enabled formats, bone names are used by the animation system to identify which bone to rotate. Use clear, consistent names that reflect the body part.
+
+<Warning>
+In Minecraft Bedrock Edition, bone names must be unique within the model and can only contain letters, numbers, and underscores (`a-zA-Z0-9_`). Using spaces or special characters will cause errors when the model is loaded in-game.
+</Warning>
+
+Recommended naming conventions:
+
+| Bone | Suggested name |
+|---|---|
+| Head | `head` |
+| Body | `body` |
+| Right arm | `rightArm` or `right_arm` |
+| Left arm | `leftArm` or `left_arm` |
+| Right leg | `rightLeg` or `right_leg` |
+| Left leg | `leftLeg` or `left_leg` |
+
+---
+
+## Setting up a basic skeleton
+
+Here is how to build a simple humanoid rig from scratch:
+
+<Steps>
+  <Step title="Create the root bone">
+    Press **Ctrl+G** to add a group. Name it `root`. Set its origin to `[0, 0, 0]` (or the center of the model base). All other bones will be children of this group.
+  </Step>
+  <Step title="Create the body bone">
+    With `root` selected, press **Ctrl+G** to add a child group. Name it `body`. Set its origin to the waist position — for example, `[0, 12, 0]` for a standard player-scale model.
+  </Step>
+  <Step title="Add limb bones">
+    With `body` selected, add a child group named `head`. Set its origin at the base of the neck — typically `[0, 24, 0]`. Repeat for `rightArm` and `leftArm`, placing their origins at the shoulder joints.
+  </Step>
+  <Step title="Add leg bones directly under root">
+    Select `root` and add child groups for `rightLeg` and `leftLeg`. Set each origin at the hip joint.
+  </Step>
+  <Step title="Place geometry inside the bones">
+    Drag your cubes or meshes into the appropriate bone groups in the Outliner. Each piece of geometry should sit inside the bone it belongs to. The geometry positions are defined in world space, but they rotate around the group's origin.
+  </Step>
+</Steps>
+
+---
+
+## Mirror bones
+
+When building symmetrical rigs, you can use **Mirror Modeling** to automatically generate a matching bone on the opposite side of the model.
+
+Enable **Mirror Modeling** in the toolbar (the mirrored arrow icon). With mirroring active, changes you make to bones or elements on one side of the model (along the X axis) are reflected to the opposite side.
+
+---
+
+## Root-level vs. nested elements
+
+**Root-level elements** have no parent group. They exist directly in the Outliner root and are not affected by any group's transforms.
+
+**Nested elements** inherit transforms from all ancestor groups. When a parent group rotates, all children rotate around the parent's origin, and all grandchildren rotate along with their parents.
+
+<Info>
+In Minecraft Bedrock Edition, the model is exported as a flat list of named bones. The hierarchy you see in the Outliner is preserved in the exported JSON through parent references, not through physical nesting in the file.
+</Info>
+
+---
+
+## Resolving groups
+
+If you no longer need a group and want to dissolve it without deleting its contents, right-click the group in the Outliner and choose **Resolve Group**. This removes the group and moves all its children up to the parent level, adjusting their positions to compensate for the removed transform.

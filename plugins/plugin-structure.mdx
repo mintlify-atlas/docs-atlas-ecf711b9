@@ -1,0 +1,197 @@
+---
+title: "Plugin structure"
+description: "Understand the anatomy of a Blockbench plugin file — registration, all PluginOptions fields, and the full lifecycle."
+---
+
+Every plugin is a single JavaScript file. At its core, the file calls `BBPlugin.register` exactly once with a unique ID and an options object.
+
+```javascript
+BBPlugin.register('my_plugin', {
+  title: 'My Plugin',
+  author: 'Your Name',
+  description: 'What the plugin does.',
+  icon: 'star',
+  variant: 'both',
+
+  onload() {
+    // Register actions, formats, and menus here.
+  },
+
+  onunload() {
+    // Remove everything added in onload here.
+  }
+});
+```
+
+## Plugin ID
+
+The first argument to `BBPlugin.register` is the plugin ID. It must be:
+
+- Unique across all plugins in the store
+- Lowercase, with no spaces (use underscores or hyphens)
+- Stable — changing it after publishing breaks updates for existing users
+
+## PluginOptions fields
+
+### Required fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| **`title`** | `string` | Display name shown in the plugin browser |
+| **`author`** | `string` | Name of the plugin author |
+| **`description`** | `string` | Short description shown in the plugin browser |
+| **`icon`** | `string` | Blockbench icon string or Font Awesome class |
+| **`variant`** | `'both' \| 'desktop' \| 'web'` | Controls where the plugin can be installed |
+
+### Optional fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| **`about`** | `string` | Expanded text shown when the user unfolds the plugin entry; supports Markdown |
+| **`version`** | `string` | Plugin version string (e.g. `'1.0.0'`) |
+| **`min_version`** | `string` | Minimum Blockbench version required |
+| **`max_version`** | `string` | Maximum Blockbench version supported |
+| **`tags`** | `[string, string?, string?]` | Up to 3 category tags for the store (e.g. `['Formats', 'Export']`) |
+| **`await_loading`** | `boolean` | Set to `true` if the plugin must finish loading before a project opens — required when adding a model format |
+| **`website`** | `string` | URL to the plugin's website |
+| **`repository`** | `string` | URL to the plugin's source repository |
+| **`bug_tracker`** | `string` | URL where users can report issues |
+| **`contributors`** | `string[]` | Secondary contributors, not including the main author |
+| **`has_changelog`** | `boolean` | Set to `true` if the plugin includes a changelog file in the store |
+
+## Variant
+
+The `variant` field controls which environment the plugin can run in:
+
+<AccordionGroup>
+  <Accordion title="'both' — desktop and web app">
+    The plugin installs and runs in the Electron desktop app and the web app. Use this for most plugins that do not require Node.js APIs.
+
+    ```javascript
+    variant: 'both'
+    ```
+  </Accordion>
+  <Accordion title="'desktop' — Electron app only">
+    Restricts the plugin to the desktop app. Use this when your plugin accesses the file system, spawns child processes, or uses other Node.js APIs.
+
+    ```javascript
+    variant: 'desktop'
+    ```
+  </Accordion>
+  <Accordion title="'web' — web app only">
+    Restricts the plugin to the browser-based web app. Rarely needed, but useful for plugins that target browser-specific APIs.
+
+    ```javascript
+    variant: 'web'
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Lifecycle hooks
+
+### `onload()`
+
+Runs every time the plugin loads — on startup if the plugin is installed, and again whenever the plugin is reloaded. Register all your actions, formats, menus, and other objects here.
+
+```javascript
+onload() {
+  this.action = new Action('my_action', {
+    name: 'My Action',
+    icon: 'star',
+    click() { /* ... */ }
+  });
+  MenuBar.addAction(this.action, 'tools');
+}
+```
+
+### `onunload()`
+
+Runs every time the plugin unloads. You must remove everything you added in `onload`.
+
+```javascript
+onunload() {
+  this.action.delete();
+}
+```
+
+<Warning>
+**The golden rule**: every object you create or register in `onload` must be removed in `onunload`. Blockbench calls both hooks when a plugin reloads (for example after a dev reload or a Blockbench update). If you skip cleanup, you end up with duplicate actions, memory leaks, and unpredictable behavior.
+</Warning>
+
+### `oninstall()`
+
+Runs once when the user installs the plugin from the store. Use this for first-time setup such as showing a welcome dialog or writing default configuration.
+
+```javascript
+oninstall() {
+  Blockbench.showQuickMessage('My Plugin installed successfully!');
+}
+```
+
+### `onuninstall()`
+
+Runs once when the user uninstalls the plugin. Use this to clean up any persistent data the plugin wrote.
+
+```javascript
+onuninstall() {
+  // Remove any settings or stored data here.
+}
+```
+
+## Complete plugin template
+
+The following template includes all recommended fields and proper cleanup:
+
+```javascript
+BBPlugin.register('my_plugin', {
+  title: 'My Plugin',
+  author: 'Your Name',
+  description: 'A short description shown in the plugin browser.',
+  about: 'A longer description with **Markdown** support. Explain usage, options, and links here.',
+  icon: 'star',
+  version: '1.0.0',
+  variant: 'both',
+  min_version: '4.8.0',
+  tags: ['Utility'],
+  website: 'https://example.com',
+  repository: 'https://github.com/your-name/my-plugin',
+  bug_tracker: 'https://github.com/your-name/my-plugin/issues',
+
+  onload() {
+    this.action = new Action('my_plugin_action', {
+      name: 'My Action',
+      description: 'Does something useful.',
+      icon: 'star',
+      click() {
+        Blockbench.showQuickMessage('Hello from My Plugin!');
+      }
+    });
+
+    MenuBar.addAction(this.action, 'tools');
+  },
+
+  onunload() {
+    this.action.delete();
+  },
+
+  oninstall() {
+    Blockbench.showQuickMessage('My Plugin installed!');
+  },
+
+  onuninstall() {
+    // Clean up any stored data here.
+  }
+});
+```
+
+## Tags
+
+You can assign up to 3 tags to help users find your plugin in the store. Common tags include `'Formats'`, `'Tools'`, `'Export'`, `'Import'`, `'Utility'`, `'Display'`, and `'Minecraft: Java Edition'`.
+
+```javascript
+tags: ['Formats', 'Export']
+```
+
+<Note>
+Avoid the `'Deprecated'` tag unless you intend to mark the plugin as no longer maintained. Blockbench surfaces a warning to users before they install deprecated plugins.
+</Note>

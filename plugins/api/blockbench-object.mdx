@@ -1,0 +1,379 @@
+---
+title: "Blockbench object"
+description: "Reference for the global Blockbench object and all its public methods and properties."
+---
+
+The `Blockbench` object is a global singleton available in every plugin without any import. It provides version information, UI utilities, file system access, CSS injection, feature flags, and the event system.
+
+## Properties
+
+### `Blockbench.version`
+
+```typescript
+Blockbench.version: string
+```
+
+The current Blockbench version string, for example `"4.10.0"`.
+
+### `Blockbench.isWeb`
+
+```typescript
+Blockbench.isWeb: boolean
+```
+
+`true` when Blockbench is running as the web app at [web.blockbench.net](https://web.blockbench.net). `false` in the desktop (Electron) app.
+
+### `Blockbench.isMobile`
+
+```typescript
+Blockbench.isMobile: boolean
+```
+
+`true` when Blockbench detects a mobile or narrow viewport with touch input.
+
+### `Blockbench.isPWA`
+
+```typescript
+get Blockbench.isPWA: boolean
+```
+
+Getter. Returns `true` when Blockbench is running as an installed Progressive Web App.
+
+---
+
+## Version comparison
+
+### `Blockbench.isNewerThan(version)`
+
+Returns `true` if the running Blockbench version is newer than the provided version string.
+
+<ParamField path="version" type="string" required>
+  Version string to compare against, for example `"4.9.0"`.
+</ParamField>
+
+```javascript
+if (Blockbench.isNewerThan('4.9.0')) {
+  // Use APIs that were added in 4.10
+}
+```
+
+### `Blockbench.isOlderThan(version)`
+
+Returns `true` if the running Blockbench version is older than the provided version string.
+
+<ParamField path="version" type="string" required>
+  Version string to compare against.
+</ParamField>
+
+---
+
+## UI messages
+
+### `Blockbench.showQuickMessage(message, time?)`
+
+Displays a brief centered overlay message that disappears automatically.
+
+<ParamField path="message" type="string" required>
+  Text to display. Translation keys are resolved automatically.
+</ParamField>
+
+<ParamField path="time" type="number" default="1000">
+  How long in milliseconds to show the message.
+</ParamField>
+
+```javascript
+Blockbench.showQuickMessage('Export complete!', 2000);
+```
+
+### `Blockbench.showStatusMessage(message, time?)`
+
+Displays a message in the status bar at the bottom of the screen for a short duration.
+
+<ParamField path="message" type="string" required>
+  Text to display in the status bar.
+</ParamField>
+
+<ParamField path="time" type="number" default="800">
+  How long in milliseconds before the status bar reverts.
+</ParamField>
+
+### `Blockbench.showToastNotification(options)`
+
+Shows a toast notification in the bottom-right corner. Returns a `Deletable` object whose `.delete()` method removes the toast early.
+
+<ParamField path="options" type="object" required>
+  <Expandable title="ToastNotificationOptions">
+    <ParamField path="text" type="string" required>
+      Message text. Translation keys are resolved.
+    </ParamField>
+    <ParamField path="icon" type="string">
+      Icon string (Material Icons name, Font Awesome class, or `icon-*` class).
+    </ParamField>
+    <ParamField path="expire" type="number">
+      Auto-dismiss delay in milliseconds. Omit to keep the toast until manually dismissed.
+    </ParamField>
+    <ParamField path="color" type="string">
+      Background color as any CSS color string.
+    </ParamField>
+    <ParamField path="click" type="(event: Event) => boolean">
+      Function to run when the user clicks the toast. Return `true` to close it.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+```javascript
+const toast = Blockbench.showToastNotification({
+  text: 'Model saved successfully.',
+  icon: 'save',
+  expire: 4000,
+  color: '#2d6a4f',
+});
+```
+
+### `Blockbench.showMessageBox(options, cb?)`
+
+Opens a modal message box dialog. Returns the `MessageBox` instance.
+
+<ParamField path="options" type="MessageBoxOptions" required>
+  <Expandable title="MessageBoxOptions">
+    <ParamField path="title" type="string">
+      Dialog title.
+    </ParamField>
+    <ParamField path="message" type="string">
+      Body text. Markdown is supported.
+    </ParamField>
+    <ParamField path="icon" type="string">
+      Icon shown next to the message.
+    </ParamField>
+    <ParamField path="buttons" type="string[]">
+      Labels for the dialog buttons. Defaults to `['dialog.ok']`.
+    </ParamField>
+    <ParamField path="confirm" type="number">
+      Index of the confirm button within the `buttons` array.
+    </ParamField>
+    <ParamField path="cancel" type="number">
+      Index of the cancel button within the `buttons` array.
+    </ParamField>
+    <ParamField path="commands" type="Record<string, string | object>">
+      A map of command IDs to labels. When clicked, the message box closes and the callback receives the command ID as the first argument.
+    </ParamField>
+    <ParamField path="checkboxes" type="Record<string, string | object>">
+      A map of checkbox IDs to labels. The callback receives the checkbox results as its second argument.
+    </ParamField>
+    <ParamField path="cancel_on_click_outside" type="boolean" default="true">
+      Whether clicking outside the dialog cancels it.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="cb" type="(button: number | string, result?: Record<string, boolean>, event?: Event) => void">
+  Callback called when the user closes the dialog. The first argument is the button index or command ID.
+</ParamField>
+
+```javascript
+Blockbench.showMessageBox(
+  {
+    title: 'Delete model?',
+    message: 'This action cannot be undone.',
+    buttons: ['Delete', 'Cancel'],
+    confirm: 0,
+    cancel: 1,
+  },
+  (button) => {
+    if (button === 0) {
+      // User confirmed
+    }
+  }
+);
+```
+
+### `Blockbench.textPrompt(title, value, callback, options?)`
+
+Opens a single-field text input dialog. Returns a `Promise<string>` that resolves to the entered text.
+
+<ParamField path="title" type="string" required>
+  Dialog title.
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  Initial value of the text input.
+</ParamField>
+
+<ParamField path="callback" type="(text: string) => void" required>
+  Called with the entered text when the user confirms.
+</ParamField>
+
+<ParamField path="options" type="object">
+  <Expandable title="options">
+    <ParamField path="placeholder" type="string">
+      Placeholder text shown in the input when empty.
+    </ParamField>
+    <ParamField path="description" type="string">
+      Description displayed below the input.
+    </ParamField>
+    <ParamField path="info" type="string">
+      Informational text shown above the input.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+```javascript
+const name = await Blockbench.textPrompt('Rename model', 'my_model', (text) => {
+  Project.name = text;
+});
+```
+
+### `Blockbench.notification(title, text, icon?)`
+
+Requests permission and shows an OS-level desktop notification. Has no effect when permission is denied or in environments that do not support the Notifications API.
+
+<ParamField path="title" type="string" required>
+  Notification title.
+</ParamField>
+
+<ParamField path="text" type="string" required>
+  Notification body text.
+</ParamField>
+
+<ParamField path="icon" type="string">
+  URL or path to an icon image. Defaults to `'favicon.png'`.
+</ParamField>
+
+---
+
+## Opening links
+
+### `Blockbench.openLink(link)`
+
+Opens a URL in the system's default browser (desktop) or a new browser tab (web app).
+
+<ParamField path="link" type="string" required>
+  The URL to open.
+</ParamField>
+
+```javascript
+Blockbench.openLink('https://blockbench.net');
+```
+
+---
+
+## CSS injection
+
+### `Blockbench.addCSS(css, layer?)`
+
+Injects a CSS string into the document. Returns a `Deletable` whose `.delete()` removes the style element.
+
+<ParamField path="css" type="string" required>
+  CSS rules to inject.
+</ParamField>
+
+<ParamField path="layer" type="string" default="'plugin'">
+  CSS `@layer` name. Pass an empty string `''` to skip layer wrapping.
+</ParamField>
+
+```javascript
+// In onload
+this.style = Blockbench.addCSS(`
+  .my_plugin_panel {
+    background: var(--color-back);
+    padding: 8px;
+  }
+`);
+
+// In onunload
+this.style.delete();
+```
+
+---
+
+## Feature flags
+
+Flags are simple boolean markers attached to the `Blockbench` object. They can be used by plugins to track internal state or check built-in Blockbench flags like `'allow_closing'`.
+
+### `Blockbench.addFlag(flag)`
+
+<ParamField path="flag" type="string" required>
+  Flag key to set.
+</ParamField>
+
+### `Blockbench.removeFlag(flag)`
+
+<ParamField path="flag" type="string" required>
+  Flag key to remove.
+</ParamField>
+
+### `Blockbench.hasFlag(flag)`
+
+Returns `true | undefined` depending on whether the flag is set.
+
+<ParamField path="flag" type="string" required>
+  Flag key to check.
+</ParamField>
+
+---
+
+## Events
+
+See the dedicated [Events](/plugins/api/events) reference for full documentation. The methods below are available directly on the `Blockbench` object.
+
+### `Blockbench.on(event_name, cb)`
+
+Subscribes to a named event. Returns a `Deletable` — call `.delete()` in `onunload` to unsubscribe.
+
+<ParamField path="event_name" type="BlockbenchEventName" required>
+  The event to listen for.
+</ParamField>
+
+<ParamField path="cb" type="(data: any) => any" required>
+  Callback function receiving the event data object.
+</ParamField>
+
+### `Blockbench.once(event_name, cb)`
+
+Like `on`, but the listener fires only once and then removes itself automatically.
+
+### `Blockbench.removeListener(event_name, cb)`
+
+Unsubscribes a previously registered callback.
+
+<ParamField path="event_name" type="BlockbenchEventName" required>
+  The event name.
+</ParamField>
+
+<ParamField path="cb" type="function" required>
+  The exact callback reference passed to `on`.
+</ParamField>
+
+### `Blockbench.dispatchEvent(event_name, data)`
+
+Fires an event, calling all registered listeners. Returns an array of return values from each listener.
+
+<ParamField path="event_name" type="BlockbenchEventName" required>
+  The event to dispatch.
+</ParamField>
+
+<ParamField path="data" type="object" required>
+  Data object passed to each listener.
+</ParamField>
+
+---
+
+## File system
+
+These methods delegate to the internal `Filesystem` module. They work cross-platform across the desktop app and the web app (where they fall back to browser APIs).
+
+### `Blockbench.importFile(options)`
+
+Opens a file picker and reads one or more files.
+
+### `Blockbench.readFile(options)`
+
+Reads a file from a known path (desktop app only).
+
+### `Blockbench.exportFile(options)`
+
+Opens a save dialog and writes content to a file.
+
+<Note>
+File system APIs behave differently in the web app. On the web, `importFile` opens a browser file picker, and `exportFile` triggers a browser download. The `readFile` method is not available on the web.
+</Note>

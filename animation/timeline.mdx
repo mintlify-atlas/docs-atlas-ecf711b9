@@ -1,0 +1,133 @@
+---
+title: Timeline
+description: Understand the timeline panel layout, navigation, playback controls, and animation properties in Blockbench.
+---
+
+The **timeline** panel appears at the bottom of the screen when you are in Animation mode. It is where you manage keyframes, control playback, and configure animation properties.
+
+## Panel layout
+
+The timeline is divided into two main areas:
+
+- **Left column (head)**: Lists each bone or element that has been added to the timeline, along with their channel rows (rotation, position, scale, and any effect channels).
+- **Right area**: Shows the time ruler at the top, followed by the keyframe tracks. Each channel row in the right area corresponds to an entry in the left column.
+
+The **toolbar** runs across the top of the panel and contains playback controls, view options, and the animation speed slider.
+
+## Animations list
+
+At the top of the timeline panel, the animations list shows all animations attached to the current model. A model can have as many animations as needed — for example `walk`, `run`, `idle`, `attack`, and `death` can all coexist in one project.
+
+To switch between animations, click its name in the list. Blockbench loads that animation's keyframes into the timeline immediately.
+
+To add a new animation, click the **+** (Add animation) button. Blockbench opens a properties dialog where you set the name and loop mode. To remove an animation, right-click it and choose **Delete**.
+
+## Animation properties
+
+Each animation has a set of properties you can view and edit by right-clicking the animation in the list and choosing **Properties**, or by pressing **Properties** in the context menu.
+
+| Property | Description |
+|---|---|
+| **Name** | The identifier used in game code to reference this animation (e.g., `animation.player.walk`). |
+| **Loop** | Controls what happens when the animation reaches its end. See loop modes below. |
+| **Length** | Total duration in seconds. Blockbench extends this automatically when you add keyframes beyond the current length. You can also drag the end bracket on the time ruler. |
+| **Override** | When enabled, this animation overrides animations on the same bones from lower-priority sources. |
+| **Snapping** | Sets the frames-per-second grid for keyframe snapping (10–500). Higher values give finer time resolution. |
+| **Anim time update** | A Molang expression that controls how animation time advances each frame. Leave empty to use the default real-time progression. |
+| **Blend weight** | A Molang expression that scales the animation's influence when blending multiple animations. |
+
+### Loop modes
+
+<AccordionGroup>
+  <Accordion title="Once">
+    The animation plays from start to end and stops on the last frame. This is the default.
+  </Accordion>
+  <Accordion title="Loop">
+    The animation repeats continuously. The playhead returns to the start after reaching the end.
+  </Accordion>
+  <Accordion title="Hold">
+    The animation plays once and then freezes on the last frame indefinitely.
+  </Accordion>
+</AccordionGroup>
+
+## Playback controls
+
+The playback toolbar contains the following controls:
+
+- **Play / Pause** (`Space`): Starts or pauses animation playback in the viewport.
+- **Jump to start**: Moves the playhead to time 0.
+- **Jump to end**: Moves the playhead to the end of the animation length.
+- **Animation speed**: A slider that adjusts playback speed as a percentage. 100% is real time; 50% is half speed.
+- **Loop playback**: A toggle that makes the animation loop during preview regardless of the animation's own loop setting.
+
+<Tip>
+  Reduce the **Animation speed** to a low value (e.g., 25%) to inspect fast motion in slow motion while previewing.
+</Tip>
+
+## Navigating the timeline
+
+### Moving the playhead
+
+Click anywhere on the **time ruler** (the strip at the top of the right area) to jump the playhead to that position. Click and drag to scrub through time continuously.
+
+By default, the playhead snaps to the animation's snapping grid. Hold **Ctrl** while dragging to move freely without snapping.
+
+Alternatively, click the **timestamp** display (shown as `M:SS:FF`) to type an exact time, or click the **frame number** display to jump to a specific frame.
+
+### Zooming
+
+Scroll the mouse wheel inside the timeline area to zoom the time axis in and out. Zooming in shows finer detail between keyframes; zooming out gives a broader view of longer animations.
+
+You can also pinch to zoom on a touchpad.
+
+### Panning
+
+Middle-click and drag in the timeline area to pan horizontally and vertically. You can also hold **Space** and drag (or use the scrollbars).
+
+## Keyframe snapping
+
+By default, keyframes snap to the animation's snapping grid when you create or drag them. The grid interval is `1 / snapping` seconds. For example, with the default snapping of 20, keyframes snap to every 0.05 seconds (20 fps).
+
+Hold **Ctrl** while dragging a keyframe to disable snapping and place it at an arbitrary position.
+
+## The timeline head (bone list)
+
+Bones appear in the left column when you select them in the outliner, or when you click **Bring up all animations** in the timeline toolbar to show all animated bones at once.
+
+Each bone entry can be expanded or collapsed to show or hide its channel rows. Click the triangle icon next to a bone name to toggle it.
+
+You can reorder bones in the list by dragging their name. Right-click a bone row to remove it from the timeline view (this does not delete its keyframes).
+
+### Channel visibility
+
+The channel filter buttons at the top of the timeline let you hide specific channels to reduce clutter:
+
+- **R** — Rotation
+- **P** — Position
+- **S** — Scale
+- **Hide empty** — Collapses channels that have no keyframes
+
+## Graph editor
+
+The **graph editor** shows keyframe values over time as curves, making it easier to see and edit the exact shape of the animation. Click the graph icon in the timeline toolbar to toggle it.
+
+In graph editor mode, only keyframes for the currently selected bone and channel are shown. You can:
+
+- Select a channel (R, P, or S) by clicking its header in the left column.
+- Switch between X, Y, and Z axes using the axis buttons in the toolbar.
+- Drag keyframes vertically to change their values, or horizontally to shift them in time.
+- Drag bezier handles to reshape the curve between keyframes.
+
+<Note>
+  The graph editor is only available for transform channels (rotation, position, scale). Effect channels such as sound and particle are not shown in the graph editor.
+</Note>
+
+## Timeline markers
+
+Markers are colored flags you can place on the time ruler to annotate specific moments — for example, marking when a footstep should land.
+
+To add a marker, click **Add marker** in the timeline toolbar, or right-click the time ruler. To move a marker, hold **Ctrl** and drag it. Right-click a marker to change its color, rename it, or delete it.
+
+## Onion skinning
+
+Enable **Onion skin** in the toolbar to see a ghost pose from a different point in time overlaid on the current pose in the viewport. Drag the onion skin point on the time ruler to set the reference time. This is useful for matching poses across frames.

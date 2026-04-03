@@ -1,0 +1,261 @@
+---
+title: "Custom elements and panels"
+description: "Add custom outliner element types and sidebar panels to Blockbench through the plugin API."
+---
+
+Blockbench's outliner is built around a hierarchy of typed nodes. Built-in types like **Cube**, **Mesh**, and **Group** all extend the same `OutlinerElement` base class. Plugins can follow the same pattern to add entirely new element types, and can also add new sidebar panels with custom Vue components.
+
+<Warning>
+Custom element types and panels are advanced features. They require familiarity with JavaScript classes, Vue 2 components, and the Blockbench 3D preview system. Expect to study the built-in element implementations in the source code before writing your own.
+</Warning>
+
+## Custom panels
+
+A **Panel** is a named, dockable container in the Blockbench sidebar. Users can move it between the left bar, right bar, top slot, bottom slot, or float it freely.
+
+### Creating a panel
+
+```javascript
+const myPanel = new Panel('my_panel', {
+  name: 'My Panel',
+  icon: 'info',
+  default_side: 'right',
+  growable: true,
+  condition: { project: true },
+  component: {
+    template: `<div style="padding: 8px;">Hello from my panel!</div>`
+  }
+});
+```
+
+**Options from `PanelOptions`** (`js/interface/panels.ts:24`):
+
+| Option | Type | Description |
+|---|---|---|
+| `name` | `string` | Display name shown in the panel header |
+| `icon` | `string` | Material icon name or Font Awesome class |
+| `default_side` | `'left'` \| `'right'` | Which sidebar the panel opens in by default |
+| `growable` | `boolean` | When `true`, the panel expands to fill available space in the sidebar |
+| `resizable` | `boolean` | When `true`, the user can drag the panel's height |
+| `condition` | `ConditionResolvable` | Controls when the panel is shown (e.g. `{ project: true }`) |
+| `component` | `Vue.Component` | A Vue 2 component rendered inside the panel body |
+| `onResize` | `function` | Called when the panel's size changes |
+| `insert_before` | `string` | ID of another panel to insert this one above |
+| `insert_after` | `string` | ID of another panel to insert this one below |
+
+### A panel with reactive state
+
+```javascript
+BBPlugin.register('my_panel_plugin', {
+  title: 'Panel Example',
+  author: 'You',
+  description: 'Demonstrates a custom sidebar panel.',
+  icon: 'info',
+  version: '1.0.0',
+  variant: 'both',
+
+  onload() {
+    this.panel = new Panel('my_info_panel', {
+      name: 'Info Panel',
+      icon: 'info',
+      default_side: 'right',
+      growable: true,
+      condition: { project: true },
+      component: {
+        data() {
+          return {
+            element_count: 0
+          };
+        },
+        mounted() {
+          // Blockbench.on returns a Deletable — store it and call .delete() to unsubscribe
+          this.listener = Blockbench.on('update_selection', () => {
+            this.element_count = Outliner.selected.length;
+          });
+        },
+        beforeDestroy() {
+          this.listener.delete();
+        },
+        template: `
+          <div style="padding: 8px;">
+            <p>Selected elements: {{ element_count }}</p>
+          </div>
+        `
+      }
+    });
+  },
+
+  onunload() {
+    this.panel.delete();
+  }
+});
+```
+
+<Note>
+Always call `panel.delete()` in `onunload`. This removes the panel's DOM nodes and its entry from the `Panels` registry. Skipping this causes duplicate panels on reload.
+</Note>
+
+### Panel slots
+
+Panels can be placed in any of these slots:
+
+| Slot | Location |
+|---|---|
+| `'left_bar'` | Left sidebar |
+| `'right_bar'` | Right sidebar |
+| `'top'` | Above the 3D viewport |
+| `'bottom'` | Below the 3D viewport |
+| `'float'` | Free-floating over the viewport |
+| `'hidden'` | Hidden from view (but still registered) |
+
+---
+
+## Custom outliner element types
+
+Plugins can register entirely new element types that appear in the outliner alongside cubes and meshes. This is the most advanced plugin API, requiring you to implement geometry setup, undo serialization, and 3D preview rendering.
+
+### How the system works
+
+Every element type is a class that:
+
+1. Extends `OutlinerElement`
+2. Has a `properties` record defined via `new Property(...)`
+3. Has a `menu` on its prototype
+4. Has a `preview_controller` created via `new NodePreviewController(...)`
+5. Is registered with `OutlinerElement.registerType(MyClass, 'type_id')`
+
+`OutlinerElement.registerType` (defined in `js/outliner/abstract/outliner_element.ts:277`) automatically adds the default `name`, `export`, `locked`, and `scope` properties, and sets up the `all` and `selected` static getters.
+
+### Registering a type
+
+```javascript
+class MyElement extends OutlinerElement {
+  constructor(data, uuid) {
+    super(data, uuid);
+    // Set defaults
+    this.my_value = 0;
+    for (let key in MyElement.properties) {
+      MyElement.properties[key].reset(this);
+    }
+    if (data && typeof data === 'object') {
+      this.extend(data);
+    }
+  }
+
+  extend(data) {
+    // Merge incoming data into this element
+    for (let key in MyElement.properties) {
+      MyElement.properties[key].merge(this, data);
+    }
+    return this;
+  }
+
+  getUndoCopy() {
+    let copy = {};
+    for (let key in MyElement.properties) {
+      MyElement.properties[key].copy(this, copy);
+    }
+    copy.uuid = this.uuid;
+    copy.type = this.type;
+    return copy;
+  }
+
+  getSaveCopy() {
+    let save = {};
+    for (let key in MyElement.properties) {
+      MyElement.properties[key].copy(this, save);
+    }
+    save.uuid = this.uuid;
+    save.type = this.type;
+    return save;
+  }
+}
+
+// Define properties using the Property system
+new Property(MyElement, 'number', 'my_value', { default: 0 });
+
+// Add a context menu
+MyElement.prototype.menu = new Menu([
+  ...Outliner.control_menu_group,
+]);
+
+// Register the type — this sets MyElement.prototype.type and creates
+// static .all and .selected getters
+OutlinerElement.registerType(MyElement, 'my_element');
+
+// Create the 3D preview controller
+new NodePreviewController(MyElement, {
+  setup(element) {
+    // Create a Three.js mesh and store it in Project.nodes_3d
+    let mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 8, 8),
+      Canvas.emptyMaterials[0]
+    );
+    mesh.name = element.uuid;
+    Project.nodes_3d[element.uuid] = mesh;
+
+    this.updateTransform(element);
+  },
+  updateTransform(element) {
+    NodePreviewController.prototype.updateTransform.call(this, element);
+  },
+  updateGeometry(element) {
+    // Rebuild geometry when element data changes
+  },
+  remove(element) {
+    let mesh = Project.nodes_3d[element.uuid];
+    if (mesh) {
+      mesh.parent?.remove(mesh);
+      delete Project.nodes_3d[element.uuid];
+    }
+  }
+});
+```
+
+### The `Property` system
+
+**`Property`** (`js/util/property.ts`) drives reactive, serializable state on all outliner nodes. Calling `new Property(Class, type, key, options)` on a class does four things:
+
+- Adds the key to `Class.properties`
+- Calls `reset(instance)` to set the default on new instances
+- Provides `copy(from, to)` for undo snapshots and save copies
+- Provides `merge(instance, data)` to load values from JSON
+
+Supported types include `'string'`, `'number'`, `'boolean'`, `'enum'`, `'vector'`, `'array'`, and `'color'`.
+
+```javascript
+// Add properties to your custom element class
+new Property(MyElement, 'string', 'label', { default: 'new element' });
+new Property(MyElement, 'number', 'radius', { default: 8 });
+new Property(MyElement, 'boolean', 'visible', { default: true });
+```
+
+### Registering inside a plugin
+
+Wrap your type registration in `onload` and clean up in `onunload`:
+
+```javascript
+BBPlugin.register('my_element_plugin', {
+  title: 'Custom Element',
+  author: 'You',
+  description: 'Adds a custom outliner element type.',
+  icon: 'category',
+  version: '1.0.0',
+  variant: 'both',
+
+  onload() {
+    // ... define MyElement class and properties as shown above ...
+    OutlinerElement.registerType(MyElement, 'my_element');
+    // ... create NodePreviewController ...
+  },
+
+  onunload() {
+    // Remove the type registration
+    delete OutlinerElement.types['my_element'];
+  }
+});
+```
+
+<Tip>
+Study `js/outliner/types/cube.js` as a reference. It shows the complete pattern: property definitions, `extend()`, `getUndoCopy()`, `getSaveCopy()`, `init()`, the prototype menu, and the `NodePreviewController` setup with geometry and face updates.
+</Tip>

@@ -1,0 +1,158 @@
+---
+title: "Events"
+description: "Subscribe to and dispatch events using the Blockbench event system."
+---
+
+Blockbench has a built-in event system on the global `Blockbench` object. Plugins use it to react to user actions, project changes, and editor state transitions — without needing to patch internal functions.
+
+## Subscribing to events
+
+```javascript
+// Subscribe — returns a Deletable
+let listener = Blockbench.on('select_project', ({project}) => {
+  console.log('Switched to project:', project.name);
+});
+
+// Unsubscribe later by calling .delete()
+listener.delete();
+```
+
+<Warning>
+  Always store the return value of `Blockbench.on()` and call `.delete()` on it in your plugin's `onunload`. Failing to do so causes memory leaks and duplicate callbacks if the plugin is reloaded.
+</Warning>
+
+### Methods
+
+<ParamField path="Blockbench.on(event_name, callback)" type="method">
+  Subscribes `callback` to `event_name`. Returns a `Deletable` — call `.delete()` to unsubscribe. You can subscribe to multiple events at once by separating names with a space: `Blockbench.on('new_project select_project', cb)`.
+</ParamField>
+
+<ParamField path="Blockbench.once(event_name, callback)" type="method">
+  Like `on`, but the callback fires only the next time the event occurs, then unsubscribes automatically. Returns a `Deletable`.
+</ParamField>
+
+<ParamField path="Blockbench.removeListener(event_name, callback)" type="method">
+  Removes a previously added callback. Pass the same function reference used in `on`.
+</ParamField>
+
+<ParamField path="Blockbench.dispatchEvent(event_name, data)" type="method">
+  Fires `event_name` with `data` as the event payload. Useful for custom events between your own plugin modules.
+</ParamField>
+
+---
+
+## Plugin lifecycle in onload / onunload
+
+```javascript
+BBPlugin.register('my_plugin', {
+  title: 'My Plugin',
+  author: 'YourName',
+  icon: 'fa-star',
+  variant: 'both',
+
+  onload() {
+    this._listeners = [
+      Blockbench.on('new_project', ({project}) => {
+        console.log('New project created');
+      }),
+      Blockbench.on('select_project', ({project}) => {
+        console.log('Switched to', project.name);
+      })
+    ];
+  },
+
+  onunload() {
+    this._listeners.forEach(l => l.delete());
+  }
+});
+```
+
+---
+
+## Built-in events reference
+
+### Project events
+
+| Event | Data | Description |
+|---|---|---|
+| `new_project` | `{project}` | A new project was created |
+| `setup_project` | `{project}` | Project is set up (after format initialisation) |
+| `select_project` | `{project}` | User switched to this project tab |
+| `unselect_project` | `{project}` | User switched away from this project |
+| `close_project` | `{project?, on_quit?}` | A project was closed |
+| `save_editor_state` | `{project}` | Editor state is being saved |
+| `load_editor_state` | `{project}` | Editor state is being restored |
+| `saved_state_changed` | `{saved, path}` | Whether the project has unsaved changes changed |
+| `update_project_resolution` | `{project}` | Project texture resolution changed |
+| `update_project_settings` | form result object | Project settings dialog confirmed |
+| `select_no_project` | `{}` | All projects closed; no project is active |
+
+### Format events
+
+| Event | Data | Description |
+|---|---|---|
+| `construct_format` | `{format}` | A `ModelFormat` was constructed |
+| `select_format` | `{format, project}` | A format was activated for the current project |
+| `convert_format` | `{format, old_format}` | The project format was converted |
+| `delete_format` | `{format}` | A format was deleted |
+
+### Selection events
+
+| Event | Data | Description |
+|---|---|---|
+| `update_selection` | `{}` | The outliner selection changed |
+| `added_to_selection` | `{added}` | Elements were added to the selection |
+| `select_all` | `{}` | All elements selected |
+| `unselect_all` | `{}` | Selection cleared |
+| `invert_selection` | `{}` | Selection inverted |
+
+### Texture events
+
+| Event | Data | Description |
+|---|---|---|
+| `add_texture` | `{texture}` | A texture was added to the project |
+| `remove_texture` | `{texture}` | A texture was removed |
+| `update_texture_selection` | `{}` | The active texture changed |
+| `get_face_texture` | `{face, element}` | Dispatched when resolving a face texture; return a texture to override |
+
+### Mode events
+
+| Event | Data | Description |
+|---|---|---|
+| `select_mode` | `{mode}` | The editor mode changed (edit, paint, animate, display) |
+| `unselect_mode` | `{mode}` | The previous mode was deselected |
+
+### Plugin events
+
+| Event | Data | Description |
+|---|---|---|
+| `installed_plugin` | `{plugin}` | A plugin was installed from the store |
+| `loaded_plugin` | `{plugin}` | A plugin finished loading |
+| `uninstalled_plugin` | `{plugin}` | A plugin was uninstalled |
+| `unloaded_plugin` | `{plugin}` | A plugin was unloaded |
+
+### Settings event
+
+| Event | Data | Description |
+|---|---|---|
+| `update_settings` | `{}` | User applied a settings change |
+
+---
+
+## Custom events
+
+You can use `Blockbench.dispatchEvent` to create your own events for communication between plugin modules or between plugins:
+
+```javascript
+// Dispatching a custom event
+Blockbench.dispatchEvent('my_plugin:action_complete', { result: 42 });
+
+// Another module listening
+Blockbench.on('my_plugin:action_complete', ({result}) => {
+  console.log('Action completed with result:', result);
+});
+```
+
+<Tip>
+  Prefix custom event names with your plugin ID (e.g. `my_plugin:event_name`) to avoid collisions with built-in events or other plugins.
+</Tip>

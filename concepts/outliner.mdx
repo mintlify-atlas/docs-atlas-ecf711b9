@@ -1,0 +1,103 @@
+---
+title: "Outliner"
+description: "The Outliner is the hierarchy panel that shows every element and group in your model as a tree. It mirrors the 3D viewport and is the primary place for selecting, organizing, and managing model nodes."
+keywords: ["outliner", "hierarchy", "elements", "groups", "bones", "cubes", "mesh", "locator", "select"]
+---
+
+The **Outliner** panel sits in the right sidebar and displays all nodes in your model as a collapsible tree. Every element you add in the viewport appears here, and every action you take in the Outliner (moving, hiding, renaming) is immediately reflected in the 3D preview.
+
+## Element types
+
+Blockbench supports several element types. Which types are available depends on the active [model format](/concepts/model-formats).
+
+<AccordionGroup>
+  <Accordion title="Cube">
+    A rectangular box primitive. Each cube has six faces (north, south, east, west, up, down), each of which can be assigned an independent UV region and texture. Cubes are the primary building block for Minecraft block and item models.
+  </Accordion>
+  <Accordion title="Mesh">
+    A free-form polygon mesh made of vertices and faces with 3 or 4 corners. Meshes allow shapes that cubes cannot produce. They are available in the **Generic Model** format and a few others where `meshes: true` is set.
+  </Accordion>
+  <Accordion title="Group / Bone">
+    A container node that organizes other elements. In formats with `bone_rig` enabled (e.g., Bedrock Entity), groups act as bones and can be animated. Groups have an origin point (pivot) that defines the rotation center. Groups can be nested to form a hierarchy.
+  </Accordion>
+  <Accordion title="Locator">
+    An empty position marker used as a reference point inside a model. Locators are available in formats with `locators: true` (e.g., Bedrock Entity, Generic Model) and must be placed inside a group. They are often used to define spawn points for particles or projectiles.
+  </Accordion>
+  <Accordion title="Null Object">
+    A position node similar to a locator but usable as a bone animator target in animation mode. Null objects do not require a parent group and can have keyframes applied in the timeline directly.
+  </Accordion>
+  <Accordion title="Texture Mesh">
+    A flat, textured plane that always faces the camera or is aligned to a bone. Used in Bedrock Edition entity models for elements like facial features that use a secondary texture mapping method.
+  </Accordion>
+</AccordionGroup>
+
+## Tree structure
+
+The outliner displays nodes in a tree:
+
+- **Root level** — nodes not inside any group appear at the top level.
+- **Groups** — any group with children shows an expand/collapse arrow (`▶` / `▼`). Click it to show or hide the children.
+- **Nesting** — groups can contain other groups, forming a deep hierarchy. In bone-rig formats, the nesting order determines the skeletal parent-child relationship.
+
+Elements that cannot exist at the root level (like locators, which require a parent group) are automatically placed inside the nearest selected group on creation.
+
+## Selecting elements
+
+| Action | Result |
+|---|---|
+| Click an element in the Outliner | Selects it; deselects everything else |
+| **Ctrl / Cmd** + click | Adds or removes the element from the current selection |
+| **Shift** + click | Selects a range of elements |
+| Click in the 3D viewport | Selects the element under the cursor |
+| **Ctrl / Cmd + A** | Selects all unlocked elements |
+
+Selecting a group in the Outliner (in Edit mode) also selects all elements inside it, making it easy to move or transform the entire group.
+
+## Renaming elements
+
+Double-click an element's name label in the Outliner to enter rename mode. Press **Enter** to confirm or **Escape** to cancel.
+
+When multiple elements are selected, you can use `%` as a placeholder for an auto-incrementing index and `$` for the selection order index in the new name.
+
+<Tip>
+  In formats with `bone_rig` enabled, bone names must be unique. Blockbench enforces this automatically when you rename a group.
+</Tip>
+
+## Visibility and other toggles
+
+Each node in the Outliner has an icon row for quick property toggles. The **Visibility** toggle (eye icon) is always shown. Additional toggles appear when **Advanced Outliner Toggles** is enabled via the toolbar button:
+
+| Toggle | Icon | Effect |
+|---|---|---|
+| **Visibility** | Eye | Shows or hides the element in the 3D viewport |
+| **Locked** | Lock | Prevents the element from being selected or moved |
+| **Export** | Checkbox | Excludes the element from the exported file when unchecked |
+| **Shade** | Star | Toggles ambient occlusion shading (Java Block/Item format only) |
+| **Mirror UV** | Mirror | Mirrors the box UV mapping horizontally for this element |
+| **Auto UV** | Pin | Controls automatic UV recalculation when the element is resized |
+
+You can drag across multiple toggle icons to batch-toggle them in one gesture.
+
+## Context menu
+
+Right-click any element in the Outliner to open its context menu. Common options include:
+
+- **Copy / Paste / Duplicate** — copy elements within the project
+- **Group** — wrap selected elements in a new group
+- **Move to group** — move selected elements into a different existing group
+- **Color** — assign a color label for visual organization
+- **Rename** — start renaming the element
+- **Delete** — remove the element from the model
+
+## Searching and filtering
+
+Click the search icon in the Outliner toolbar (or press the **Search Outliner** toggle) to show a search bar. Type to filter the tree to matching element names. Clearing the search bar or clicking outside it restores the full tree.
+
+## Dragging to reorder
+
+Drag any element or group to a new position in the tree. While dragging, a highlight indicates the drop target:
+
+- Drop **onto a group** to make it a child of that group.
+- Drop **above or below an element** to reorder it at the same level.
+
+Hold **Alt** while releasing to duplicate the dragged element instead of moving it.

@@ -1,0 +1,119 @@
+---
+title: "UV mapping"
+description: "Understand how UV mapping works in Blockbench, including Box UV for Minecraft formats and per-face UV for generic models."
+---
+
+UV mapping controls how your texture image is projected onto the surfaces of your 3D model. Each point on a face is assigned a **UV coordinate** — a position in the 2D texture space — that tells Blockbench which pixel to display at that point.
+
+Blockbench supports two UV modes: **Box UV** for Minecraft-style models, and **per-face UV** for more flexible setups.
+
+---
+
+## Box UV
+
+Box UV is the UV system used by Minecraft Java Edition and Bedrock Edition models. Instead of letting you place each face independently, Box UV calculates UV coordinates automatically from a single **UV offset** value (the X and Y position in the texture where the cube's mapping begins).
+
+### How Box UV works
+
+When Box UV is enabled on a cube, Blockbench unfolds all six faces into a cross-shaped layout in the texture:
+
+- The **top (up)** and **bottom (down)** faces are placed in the upper portion of the layout.
+- The **north, south, east, and west** faces are arranged in a horizontal strip below.
+- The size of each face's UV region is derived automatically from the cube's **From/To** dimensions — a larger cube uses more texture pixels.
+
+To adjust the mapping, change the **UV X** and **UV Y** offset values in the **Element** panel. Moving the UV offset shifts the entire cross pattern across the texture.
+
+### Mirror UV
+
+Enabling **Mirror UV** on a cube horizontally flips the left/right faces, so a symmetrical model can share the same texture region for both sides. This is toggled with the mirror UV button in the Outliner next to the element name.
+
+### Enabling Box UV
+
+Box UV is enabled by default in Minecraft Java Edition and Minecraft Bedrock Edition formats. In formats that support both modes (such as Bedrock with per-face UV), you can switch individual cubes using the **UV Mode** selector that appears in the toolbar when a cube is selected.
+
+<Note>
+When you switch a cube from per-face UV back to Box UV, Blockbench attempts to recover the UV offset from the existing face UV coordinates.
+</Note>
+
+---
+
+## Per-face UV
+
+Per-face UV gives each of the six cube faces (or each polygon on a mesh) its own independent UV coordinates. You can position, resize, and rotate each face's UV region freely anywhere on the texture.
+
+### When per-face UV is used
+
+- **Mesh elements** always use per-face UV. There is no Box UV option for meshes.
+- **Generic Model** and other non-Minecraft formats use per-face UV by default.
+- In some Minecraft formats that support it (such as Bedrock with `per-face UV` enabled), you can opt into per-face UV on individual cubes.
+
+### Face UV coordinates
+
+Each face stores four UV values: the minimum (top-left) and maximum (bottom-right) corners of the UV rectangle on the texture. You can also apply a **UV rotation** (in 90° increments) to a face without changing its position on the texture.
+
+---
+
+## The UV editor
+
+The UV editor panel shows your texture as a background image and displays the UV mapping for the selected element on top of it.
+
+### Navigating the UV editor
+
+- **Scroll** to zoom in and out.
+- **Middle-click drag** to pan the view.
+- The texture resolution is shown along the edges of the UV space.
+
+### Editing UV positions
+
+<Tabs>
+  <Tab title="Cubes (Box UV)">
+    Adjust the **UV X** and **UV Y** numeric inputs in the Element panel. The cross-shaped layout updates in the UV editor as you type.
+  </Tab>
+  <Tab title="Cubes (per-face UV)">
+    Select a face in the UV editor by clicking on it. Drag to reposition it on the texture. Drag a corner handle to resize the UV region for that face. Use the rotation buttons in the UV editor toolbar to rotate the face UV in 90° increments.
+  </Tab>
+  <Tab title="Meshes">
+    Select vertices, edges, or faces on the mesh, then edit their UV positions in the UV editor. Each vertex of a mesh face has its own independent UV coordinate. Drag selected UV vertices to reposition them.
+  </Tab>
+</Tabs>
+
+### Selecting faces in the UV editor
+
+When a cube is selected in the viewport, all six faces are visible as colored rectangles in the UV editor. Click a rectangle to select that face and make it active. The active face is highlighted, and the face name (**north**, **south**, **east**, **west**, **up**, **down**) is shown in the UV editor toolbar.
+
+---
+
+## Auto UV
+
+Blockbench can automatically calculate UV coordinates for cubes using the **Auto UV** feature.
+
+<Steps>
+  <Step title="Select the cubes">
+    Select one or more cubes in the viewport or Outliner.
+  </Step>
+  <Step title="Enable Auto UV">
+    Click the **Auto UV** button (the grid icon) next to the element name in the Outliner, or use **Edit > Update Auto UV**.
+  </Step>
+  <Step title="Choose a mode">
+    Blockbench offers two auto UV modes:
+
+    - **Relative auto UV**: Maps faces based on the cube's world position, so adjacent cubes align seamlessly at their boundaries.
+    - **Size-based auto UV**: Maps each face to match its pixel dimensions, keeping UV proportions consistent with the cube size.
+  </Step>
+</Steps>
+
+<Tip>
+Auto UV is most useful when you want texture pixels to align cleanly across cube boundaries, such as when building terrain or architecture models.
+</Tip>
+
+---
+
+## Texture resolution and UV scale
+
+UV coordinates in Blockbench are measured in **texture pixels**. A UV coordinate of `[8, 4]` means 8 pixels from the left edge and 4 pixels from the top of the texture.
+
+The texture resolution (width × height) is set when you create a texture and is stored per-project. Changing the texture resolution will shift UV mappings unless you scale them to match. You can set the project texture resolution in **File > Project > Texture Size**.
+
+<Warning>
+If you resize your texture image after UV mapping, you will need to manually rescale your UV coordinates to match the new resolution. Blockbench does not automatically update UV coordinates when the texture resolution changes.
+</Warning>

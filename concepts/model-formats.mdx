@@ -1,0 +1,89 @@
+---
+title: "Model formats"
+description: "Model formats define which features Blockbench makes available: what element types you can add, how UV mapping works, whether animations are supported, and what the export file looks like."
+keywords: ["model format", "bbmodel", "bedrock", "java block", "optifine", "generic model", "format features"]
+---
+
+A **model format** is selected when you create a new project. It controls everything from the element types you can add to the UV mapping mode and the export codec. Some formats are designed for a specific Minecraft edition; others are general-purpose. Choosing the right format from the start avoids having to convert later.
+
+## Available formats
+
+<CardGroup cols={2}>
+  <Card title="Bedrock Entity" icon="cube">
+    For Minecraft: Bedrock Edition entity models. Supports a bone rig, locators, animation files, animation controllers, box UV (with optional per-face UV), and a single texture per model. Exports to `.geo.json`.
+  </Card>
+  <Card title="Bedrock Block" icon="box">
+    For custom Minecraft: Bedrock Edition block geometry. Uses a centered grid with a 30×30×30 block size limit enforced by the cube size limiter. Supports bone rigs and display settings, but not animation mode.
+  </Card>
+  <Card title="Java Block/Item" icon="diamond">
+    For Minecraft: Java Edition block and item models. Cube-only (no meshes or bone rig). Supports optional box UV, per-face UV rotation, cullfaces, ambient occlusion, display mode, and `.mcmeta` animated textures. Cube coordinates are limited to −16 – 32.
+  </Card>
+  <Card title="Generic Model" icon="shapes">
+    A flexible format with no Minecraft-specific restrictions. Supports cubes, meshes, splines, billboards, bone rigs, armature rigs, locators, PBR textures, and animation mode. Useful for game engines, 3D printing, and any workflow that does not target a specific Minecraft edition.
+  </Card>
+  <Card title="OptiFine Entity" icon="sparkle">
+    For Minecraft: Java Edition entities using the OptiFine mod. Supports a bone rig and per-group texture assignment, with box UV (integer sizes enforced when box UV is active).
+  </Card>
+  <Card title="Blockbench Project (.bbmodel)" icon="file">
+    The native Blockbench save format. Stores all elements, textures (embedded as Base64), animations, animation controllers, and display settings for any format. Used as the working file regardless of the target format.
+  </Card>
+</CardGroup>
+
+## Format feature comparison
+
+The table below shows key `FormatFeatures` flags for the built-in formats. A dash (—) means the feature is not enabled.
+
+| Feature | Bedrock Entity | Bedrock Block | Java Block/Item | Generic Model | OptiFine Entity |
+|---|---|---|---|---|---|
+| `bone_rig` | Yes | Yes | — | Yes | Yes |
+| `meshes` | — | — | — | Yes | — |
+| `animation_mode` | Yes | — | — | Yes | — |
+| `animation_files` | Yes | — | — | — | — |
+| `animation_controllers` | Yes | — | — | — | — |
+| `box_uv` (default) | Yes | — | — | — | Yes |
+| `optional_box_uv` | Yes | Yes | Yes | Yes | Yes |
+| `locators` | Yes | — | — | Yes | — |
+| `texture_meshes` | Yes | Yes | — | — | — |
+| `display_mode` | — | Yes | Yes | — | — |
+| `rotate_cubes` | Yes | Yes | Yes | Yes | — |
+| `uv_rotation` | Yes | Yes | Yes | Yes | — |
+| `single_texture` | Yes | — | — | — | — |
+| `per_group_texture` | — | — | — | — | Yes |
+| `cullfaces` | — | — | Yes | — | — |
+| `pbr` | Yes | Yes | Yes | Yes | Yes |
+| `centered_grid` | Yes | Yes | — | Yes | Yes |
+| `cube_size_limiter` | — | Yes | Yes | — | — |
+
+<Note>
+  Some features like `rotation_limit` and `rotation_snap` on the Java Block/Item format are controlled dynamically based on the project's target Java version, not a static flag.
+</Note>
+
+## The `.bbmodel` file format
+
+`.bbmodel` is Blockbench's native project format. It is a JSON file (optionally minified) that embeds:
+
+- Project metadata (`meta.model_format`, `meta.format_version`)
+- All elements (cubes, meshes, groups, locators, etc.)
+- Textures encoded as Base64 data URIs (for internal/unsaved textures)
+- Animations and animation controllers
+- Display settings
+- The outliner tree structure
+
+Every format in Blockbench can open a `.bbmodel` file by reading the `meta.model_format` field and switching to the appropriate format on load. The current `.bbmodel` format version is `5.0`.
+
+<Tip>
+  Save your work as a `.bbmodel` file to preserve all Blockbench data, including internal textures and animations. Export to the target format (e.g., `.geo.json` or `.json`) separately when you are ready to use the model in-game.
+</Tip>
+
+## Converting between formats
+
+You can convert an open project to a different format via **File → Convert Project**. Blockbench automatically handles the conversion:
+
+- Elements incompatible with the target format (e.g., meshes when converting to Java Block) are removed.
+- UV mode is adjusted to match the target format's `box_uv` setting.
+- Cube rotations outside the target format's limits are clamped.
+- Textures are reassigned to faces or set as the single texture as needed.
+
+<Warning>
+  Converting a project is destructive for features the target format does not support. Save a `.bbmodel` copy before converting if you need to preserve the original.
+</Warning>

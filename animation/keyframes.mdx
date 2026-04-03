@@ -1,0 +1,127 @@
+---
+title: Keyframes
+description: Learn how keyframes store property values over time and how to create, edit, and delete them in Blockbench.
+---
+
+A keyframe records the value of a bone's property — position, rotation, or scale — at a specific point in time. Blockbench interpolates between keyframes to produce smooth motion during playback.
+
+## Channels
+
+Each bone has three **channels**, one per transform type:
+
+<CardGroup cols={3}>
+  <Card title="Position" icon="arrows-up-down-left-right">
+    Moves the bone along the X, Y, and Z axes.
+  </Card>
+  <Card title="Rotation" icon="rotate-right">
+    Rotates the bone around the X, Y, and Z axes in degrees.
+  </Card>
+  <Card title="Scale" icon="expand">
+    Scales the bone uniformly or independently on X, Y, and Z.
+  </Card>
+</CardGroup>
+
+Each channel has a separate row in the timeline. Keyframes in different channels are independent of each other, so you can key position without affecting rotation.
+
+## Interpolation types
+
+The **interpolation** property controls how Blockbench transitions from one keyframe value to the next. You can set it per-keyframe using the **Keyframe interpolation** selector in the toolbar.
+
+<AccordionGroup>
+  <Accordion title="Linear">
+    Transitions between values in a straight line at a constant rate. This is the default interpolation and works well for mechanical or precise movement.
+  </Accordion>
+  <Accordion title="Smooth (catmull-rom)">
+    Uses a Catmull-Rom spline to produce eased, more natural motion. The curve passes through all keyframe values and automatically adjusts tangents based on neighboring keyframes.
+  </Accordion>
+  <Accordion title="Step">
+    Holds the current value until the next keyframe, then jumps immediately to the new value with no transition. Useful for snap-to animations or frame-by-frame style motion.
+  </Accordion>
+  <Accordion title="Bezier">
+    Gives you full control over the curve shape through editable handles. Each keyframe has left and right control handles that you can drag in the graph editor. Enable **Bezier linked** to keep handles mirrored for smooth continuity.
+  </Accordion>
+</AccordionGroup>
+
+## Creating keyframes
+
+<Steps>
+  <Step title="Switch to Animation mode">
+    Click **Animate** in the mode selector at the top of the screen, or press the **Animate** button. The timeline panel appears at the bottom.
+  </Step>
+  <Step title="Select an animation">
+    Choose an animation from the list at the top of the timeline panel. If none exist, click the **+** button to add one.
+  </Step>
+  <Step title="Select a bone">
+    Click a bone in the **Outliner** panel to select it. The bone's animator rows appear in the timeline.
+  </Step>
+  <Step title="Move the playhead to the desired time">
+    Click on the time ruler to move the red playhead to the point in time where you want to record a value.
+  </Step>
+  <Step title="Create the keyframe">
+    Move the bone in the viewport using the move, rotate, or scale tool. Blockbench automatically creates a keyframe at the current time for the affected channel.
+
+    Alternatively, press **Q** to insert a keyframe at the current time with the current pose values, or right-click on a channel row in the timeline and choose **Add keyframe**.
+  </Step>
+</Steps>
+
+<Tip>
+  Hold **Shift** while pressing **Q** to insert a keyframe that resets the bone to its default pose values.
+</Tip>
+
+## Selecting keyframes
+
+Keyframes appear as diamond shapes on their channel rows. Click a diamond to select it. You can also:
+
+- **Shift-click** another keyframe in the same channel to select all keyframes between them.
+- **Ctrl-click** (or **Cmd-click** on macOS) to add individual keyframes to the selection.
+- Click and drag on an empty area of the timeline to draw a selection rectangle.
+- Press **Ctrl+A** to select all keyframes in the current animation.
+
+When a keyframe is selected, its values appear in the **Keyframe** panel on the left sidebar.
+
+## Editing keyframe values
+
+With a keyframe selected, you can edit its values in two ways:
+
+- **Keyframe panel**: Type a number directly into the X, Y, or Z fields. You can also enter a Molang expression instead of a plain number. See [Molang](/animation/molang) for details.
+- **Viewport**: Use the move, rotate, or scale tool to adjust the bone. The selected keyframe updates live.
+- **Time slider**: Use the **Time** slider in the keyframe toolbar to move the keyframe earlier or later on the timeline.
+
+To move keyframes in time, select them and drag them left or right in the timeline. Hold **Ctrl** while dragging to disable snapping.
+
+## Deleting keyframes
+
+Select one or more keyframes and press **Delete**. You can also right-click a keyframe and choose **Delete** from the context menu.
+
+## Scale channel uniform mode
+
+When editing **Scale** keyframes, enable the **Uniform** toggle (the link icon in the keyframe toolbar) to lock all three axes together. Changing any one axis updates X, Y, and Z simultaneously.
+
+## Bezier handles
+
+When a keyframe uses **Bezier** interpolation, open the **Graph editor** (click the graph icon in the timeline toolbar) to see and drag the control handles.
+
+- The **left handle** controls the incoming curve.
+- The **right handle** controls the outgoing curve.
+- Enable **Bezier linked** (the chain icon) to mirror the handles so that the curve passes smoothly through the keyframe.
+- Hold **Shift** while dragging a handle to constrain movement to one axis.
+- Right-click a keyframe and choose **Reset keyframe handles** to restore the default handle positions.
+
+## Context menu actions
+
+Right-click any selected keyframe to access additional operations:
+
+<AccordionGroup>
+  <Accordion title="Resolve expressions">
+    Evaluates any Molang expressions in the keyframe values at the current time and replaces them with the computed numbers.
+  </Accordion>
+  <Accordion title="Round values">
+    Rounds all numeric values in the selected keyframes to the nearest integer.
+  </Accordion>
+  <Accordion title="Reset keyframe">
+    Clears the keyframe values back to the channel defaults (0 for position and rotation, 1 for scale).
+  </Accordion>
+  <Accordion title="Color">
+    Assigns a color label to the keyframe for visual organization in the timeline.
+  </Accordion>
+</AccordionGroup>

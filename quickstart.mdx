@@ -1,80 +1,83 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Create your first 3D model in Blockbench from scratch."
 ---
 
-## Get started in three steps
+This guide walks you through creating a simple model in Blockbench from opening the app to exporting a finished file.
 
-Get your documentation site running locally and make your first customization.
+## Open Blockbench
 
-### Step 1: Set up your local environment
+Download and install Blockbench from [blockbench.net/downloads](https://www.blockbench.net/downloads), or open the web app at [web.blockbench.net](https://web.blockbench.net) — no account or installation required.
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Create a new project
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Choose a format on the start screen">
+    When Blockbench opens, the start screen lists all available model formats. Select the format that matches your goal:
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    - **Bedrock Entity** — Minecraft Bedrock Edition mobs and entities
+    - **Java Block/Item** — Minecraft Java Edition blocks and items
+    - **Generic Model** — any game engine or 3D tool (OBJ, glTF export)
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    Click the format card to open the **New Project** dialog.
+  </Step>
+  <Step title="Set project properties">
+    In the New Project dialog, give your model a name. For Minecraft formats, you may also set a **model identifier** (used to reference the model in game files). Click **Confirm** to open the editor.
+  </Step>
+  <Step title="Get familiar with the interface">
+    The Blockbench editor is divided into four main areas:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    | Area | Location | Purpose |
+    |---|---|---|
+    | **3D Viewport** | Center | Main editing canvas — move, rotate, scale elements |
+    | **Outliner** | Right | Element hierarchy — bones, cubes, groups |
+    | **Textures** | Right (below Outliner) | Manage and paint textures |
+    | **Toolbar** | Top | Tools for adding elements, switching modes |
+  </Step>
+  <Step title="Add a cube">
+    Click the **Add Cube** button in the toolbar (cube icon), or press **C**. A cube appears at the origin in the viewport and in the Outliner.
 
-### Step 3: Go live
+    With the cube selected, the properties panel on the right shows its **Position** (From/To), **Rotation**, and **UV** settings. Adjust these to size and position your cube.
+  </Step>
+  <Step title="Move, rotate, and scale">
+    Use the toolbar tools to transform your cube:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    - **Move** — drag the colored arrows in the viewport, or edit the Position values directly
+    - **Rotate** — use the rotate tool (**R**) or enter rotation values in the properties panel
+    - **Scale** — use the scale tool (**S**), or drag the From/To handles
+
+    Hold **Ctrl** while dragging to snap to the grid.
+  </Step>
+  <Step title="Create a texture">
+    In the **Textures** panel (bottom-right), click **+** or right-click and choose **Create Texture**. Set the width and height in pixels (e.g. 16×16 for Minecraft), give it a name, and click **Confirm**.
+
+    The texture is assigned to your model and appears as the UV background in the editor.
+  </Step>
+  <Step title="Paint the texture">
+    Switch to **Paint** mode using the mode buttons in the top-left of the toolbar. Paint tools become active — select a color, choose a brush, and click or drag on the 3D model surface or in the 2D texture view to paint pixels directly.
+
+    Switch back to **Edit** mode when finished.
+  </Step>
+  <Step title="Export your model">
+    Go to **File → Export** and choose the export format. For Minecraft Bedrock, choose **Export Bedrock Geometry**. For a general 3D format, choose **Export OBJ** or **Export glTF**.
+
+    Select a save location and click **Export**. Your model file is ready to use.
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Model formats" icon="cube" href="/concepts/model-formats">
+    Understand the differences between formats and which features each enables.
+  </Card>
+  <Card title="Cubes and meshes" icon="shapes" href="/modeling/cubes-and-meshes">
+    Learn all the tools available for building and editing geometry.
+  </Card>
+  <Card title="UV mapping" icon="paintbrush" href="/modeling/uv-mapping">
+    Map textures onto your model precisely using the UV editor.
+  </Card>
+  <Card title="Animation" icon="film" href="/animation/keyframes">
+    Add keyframe animations to bring your model to life.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

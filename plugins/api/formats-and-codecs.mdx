@@ -1,0 +1,242 @@
+---
+title: "Formats and Codecs"
+description: "Register custom model formats and import/export codecs using the ModelFormat and Codec classes."
+---
+
+Blockbench's format system controls which features are available for a model and how it is saved and loaded. Plugins can register entirely new formats — complete with their own codec, feature set, and start-screen entry.
+
+## ModelFormat
+
+`new ModelFormat(id, options)` registers a new model format. The format immediately appears in the **New Project** start screen (unless `show_on_start_screen` is set to `false`).
+
+```javascript
+var myFormat = new ModelFormat('my_format', {
+  name: 'My Custom Format',
+  description: 'A custom model format added by a plugin',
+  icon: 'icon-format_free',
+  category: 'other',
+  target: 'My Game Engine',
+  show_on_start_screen: true,
+  meshes: true,
+  bone_rig: true,
+  animation_mode: true,
+  centered_grid: true,
+  codec: myCodec,       // assign a Codec (see below)
+  onSetup(project, newModel) {
+    // Called when a project using this format is set up
+  }
+});
+```
+
+<Warning>
+  Call `myFormat.delete()` in your plugin's `onunload` function to remove the format when the plugin is unloaded.
+</Warning>
+
+### Constructor options
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the format. Used internally and in saved files.
+</ParamField>
+
+<ParamField path="name" type="string">
+  Display name shown in the start screen and project settings.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Short description shown on the start screen entry.
+</ParamField>
+
+<ParamField path="icon" type="string">
+  Icon string (Material icon, Font Awesome, or Blockbench icon prefix).
+</ParamField>
+
+<ParamField path="category" type="string">
+  Groups formats in the start screen. Common values: `'minecraft'`, `'other'`.
+</ParamField>
+
+<ParamField path="target" type="string | string[]">
+  The game engine or platform the format targets. Shown as a subtitle on the start screen.
+</ParamField>
+
+<ParamField path="show_on_start_screen" type="boolean">
+  Whether to show the format in the **New Project** list. Defaults to `true`.
+</ParamField>
+
+<ParamField path="codec" type="Codec">
+  The codec used to save and load this format. See the [Codec](#codec) section below.
+</ParamField>
+
+<ParamField path="onSetup" type="(project, newModel?) => void">
+  Called whenever a project of this format is opened or created. Use this to set up any format-specific state.
+</ParamField>
+
+<ParamField path="onActivation" type="() => void">
+  Called when the format is activated (user switches to a project with this format).
+</ParamField>
+
+<ParamField path="onDeactivation" type="() => void">
+  Called when the format is deactivated (user switches away).
+</ParamField>
+
+### Feature flags
+
+Feature flags are boolean properties on the format options that enable or disable parts of the editor. Set them to `true` to enable the feature.
+
+| Flag | Description |
+|---|---|
+| `meshes` | Enable mesh (free-form polygon) elements |
+| `bone_rig` | Enable groups as bones for rigging and animation |
+| `locators` | Enable locator elements |
+| `centered_grid` | Center the grid on the model origin |
+| `rotate_cubes` | Allow rotating cube elements |
+| `rotation_limit` | Enforce ±45° single-axis rotation limit |
+| `rotation_snap` | Snap cube rotations to 22.5° increments |
+| `box_uv` | Use box UV mapping on cubes by default |
+| `optional_box_uv` | Allow toggling box UV per cube |
+| `single_texture` | Restrict model to one texture |
+| `texture_folder` | Enable per-texture folder path |
+| `animation_mode` | Enable the animation editor |
+| `animation_files` | Save animations into separate files |
+| `display_mode` | Enable Minecraft Java display settings mode |
+| `paint_mode` | Enable paint mode (default `true`) |
+| `edit_mode` | Enable edit mode (default `true`) |
+| `java_face_properties` | Enable Minecraft Java face tint and export |
+| `integer_size` | Restrict cube sizes to whole numbers |
+
+### Methods
+
+<ParamField path="format.select()" type="method">
+  Activates this format for the current project. Dispatches the `select_format` event.
+</ParamField>
+
+<ParamField path="format.delete()" type="method">
+  Removes the format from the format registry and the start screen. Always call this in `onunload`.
+</ParamField>
+
+---
+
+## Codec
+
+A `Codec` handles reading and writing model files. It is typically paired with a `ModelFormat`.
+
+```javascript
+var myCodec = new Codec('my_codec', {
+  name: 'My Format',
+  extension: 'myfmt',
+
+  compile(model, options) {
+    // Convert the current model to your file format
+    // Return a string or object (objects are JSON-stringified)
+    let output = {
+      bones: [],
+      textures: []
+    };
+    // ... build output from model data ...
+    return JSON.stringify(output, null, 2);
+  },
+
+  parse(model, path) {
+    // Read file content (string) and load it into the model
+    let data = JSON.parse(model);
+    // ... populate elements, textures, animations ...
+  },
+
+  load(model, file) {
+    // Called when loading a file; file.content is the raw string
+    this.parse(file.content, file.path);
+  }
+});
+```
+
+### Constructor options
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the codec.
+</ParamField>
+
+<ParamField path="name" type="string">
+  Human-readable name. Shown in export dialogs.
+</ParamField>
+
+<ParamField path="extension" type="string">
+  File extension without a dot, e.g. `'json'`, `'geo'`.
+</ParamField>
+
+<ParamField path="compile" type="(model, options) => string | object">
+  Called during export. Receives the current project model and export options. Return the file content as a string. Returning a plain object will serialize it to JSON automatically. The codec's `compile` event is dispatched before this runs, allowing other plugins to hook in.
+</ParamField>
+
+<ParamField path="parse" type="(model, path) => void">
+  Called during import. `model` is the raw file content string. Populate elements and other state from it.
+</ParamField>
+
+<ParamField path="load" type="(model, file) => void">
+  Higher-level load entry point. `file` has `content` (string) and `path` (string) properties.
+</ParamField>
+
+<ParamField path="export_action" type="Action">
+  An `Action` instance to trigger export. If omitted, Blockbench creates a default export action.
+</ParamField>
+
+<ParamField path="afterSave" type="(path) => void">
+  Called after the file is saved to disk. Receives the save path.
+</ParamField>
+
+<ParamField path="afterDownload" type="(path) => void">
+  Called after the file is downloaded (web app).
+</ParamField>
+
+### Methods
+
+```javascript
+// Trigger the export workflow (shows save dialog)
+myCodec.export();
+
+// Trigger the import workflow (shows open dialog)
+myCodec.import();
+```
+
+---
+
+## Full example
+
+```javascript
+BBPlugin.register('my_format_plugin', {
+  title: 'My Format Plugin',
+  author: 'YourName',
+  icon: 'fa-cube',
+  variant: 'both',
+  version: '1.0.0',
+  onload() {
+    codec = new Codec('my_codec', {
+      name: 'My Format',
+      extension: 'myfmt',
+      compile(model, options) {
+        return JSON.stringify({ version: 1 });
+      },
+      parse(content, path) {
+        let data = JSON.parse(content);
+        // populate elements...
+      }
+    });
+
+    format = new ModelFormat('my_format', {
+      name: 'My Format',
+      icon: 'icon-format_free',
+      category: 'other',
+      meshes: true,
+      bone_rig: true,
+      animation_mode: true,
+      codec
+    });
+  },
+  onunload() {
+    format.delete();
+    codec.delete();
+  }
+});
+```
+
+<Tip>
+  Always store `ModelFormat` and `Codec` instances in variables declared outside `onload` so you can call `.delete()` on them in `onunload`.
+</Tip>

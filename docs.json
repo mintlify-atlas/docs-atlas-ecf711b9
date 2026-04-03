@@ -1,122 +1,107 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Blockbench",
+  "theme": "almond",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#1a2837",
+    "light": "#848c93",
+    "dark": "#cbced0"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/a3c0816a-3885-4fbc-8bff-e307c3b716bc.png",
+  "logo": {
+    "light": "https://media.brand.dev/d50e853d-797d-4529-861d-34834a5eb1a6.svg",
+    "dark": "https://media.brand.dev/d50e853d-797d-4529-861d-34834a5eb1a6.svg"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/JannisX11/blockbench"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/JannisX11/blockbench"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "User Guide",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "concepts/model-formats",
+              "concepts/outliner",
+              "concepts/textures",
+              "concepts/modes"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Modeling",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "modeling/cubes-and-meshes",
+              "modeling/uv-mapping",
+              "modeling/groups-and-bones"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Animation",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "animation/keyframes",
+              "animation/timeline",
+              "animation/molang"
+            ]
+          },
+          {
+            "group": "Customization & Plugins",
+            "pages": [
+              "customization/themes",
+              "customization/settings",
+              "customization/plugins-overview"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Plugin Development",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Getting Started",
             "pages": [
-              "api-reference/introduction"
+              "plugins/introduction",
+              "plugins/quickstart",
+              "plugins/plugin-structure"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "API Reference",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "plugins/api/blockbench-object",
+              "plugins/api/actions-and-menus",
+              "plugins/api/dialogs-and-forms",
+              "plugins/api/formats-and-codecs",
+              "plugins/api/events"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "plugins/advanced/custom-elements",
+              "plugins/advanced/undo-system",
+              "plugins/advanced/publishing"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

@@ -1,0 +1,101 @@
+---
+title: "Quickstart"
+description: "Build and side-load your first Blockbench plugin in a few minutes."
+---
+
+This guide walks you through writing a minimal plugin, loading it into Blockbench, and verifying it works. By the end you will have a working plugin that adds a custom action.
+
+## Prerequisites
+
+- Blockbench desktop app installed (download from [blockbench.net](https://www.blockbench.net/downloads))
+- A text editor
+
+## Create the plugin file
+
+Create a new file called `my_plugin.js` and add the following code:
+
+```javascript
+BBPlugin.register('my_plugin', {
+  title: 'My Plugin',
+  author: 'Your Name',
+  description: 'A minimal example plugin that adds a custom action.',
+  icon: 'star',
+  version: '1.0.0',
+  variant: 'both',
+
+  onload() {
+    this.action = new Action('my_plugin_action', {
+      name: 'Say Hello',
+      description: 'Shows a greeting message.',
+      icon: 'star',
+      click() {
+        Blockbench.showQuickMessage('Hello from my plugin!');
+      }
+    });
+
+    MenuBar.addAction(this.action, 'tools');
+  },
+
+  onunload() {
+    this.action.delete();
+  }
+});
+```
+
+The plugin:
+1. Calls `BBPlugin.register` with a unique ID and options object
+2. Creates an `Action` in `onload` and adds it to the **Tools** menu
+3. Removes the action in `onunload` so nothing leaks when the plugin reloads
+
+## Load the plugin into Blockbench
+
+<Steps>
+  <Step title="Open the plugins menu">
+    In Blockbench, go to **File > Plugins**.
+  </Step>
+  <Step title="Load from file">
+    Click **Load Plugin from File** at the top of the plugin browser.
+  </Step>
+  <Step title="Select your file">
+    Navigate to `my_plugin.js` and open it. Blockbench will confirm before loading because side-loaded plugins are not reviewed by the store.
+  </Step>
+  <Step title="Test the action">
+    Open the **Tools** menu. You should see **Say Hello**. Click it — a notification appears at the bottom of the screen.
+  </Step>
+</Steps>
+
+<Tip>
+To reload the plugin after making changes, use **File > Plugins > Reload Plugins** (or press the dev reload shortcut). Blockbench calls `onunload` then `onload` again automatically.
+</Tip>
+
+## Add TypeScript types
+
+If you use TypeScript or want autocomplete in VS Code and other editors, install the official type definitions:
+
+```bash
+npm install blockbench-types
+```
+
+Then add a `jsconfig.json` in your project folder to enable IntelliSense for plain JavaScript:
+
+```json
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "types": ["blockbench-types"]
+  }
+}
+```
+
+For TypeScript projects, add `"blockbench-types"` to the `types` array in your `tsconfig.json`.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Plugin structure" icon="file-code" href="/plugins/plugin-structure">
+    Explore every field in PluginOptions and understand the full plugin lifecycle.
+  </Card>
+  <Card title="Actions and menus" icon="bars" href="/plugins/api/actions-and-menus">
+    Learn how to build richer menus, keybindings, and toolbar buttons.
+  </Card>
+</CardGroup>

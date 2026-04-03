@@ -1,0 +1,101 @@
+---
+title: "Plugins overview"
+description: "Extend Blockbench with plugins that add new model formats, export tools, texture utilities, and workflow helpers."
+---
+
+Plugins extend Blockbench with functionality beyond what ships by default. They can add new model formats, custom export pipelines, texture tools, panels, actions, and more. Plugins load at startup and unload cleanly, so you never need to restart Blockbench to install or remove one.
+
+## Opening the plugin store
+
+Go to **File > Plugins** to open the plugin browser. It has two tabs:
+
+- **Installed** — plugins you currently have installed
+- **Available** — all plugins in the public store, sorted by download count
+
+Use the search bar to filter by plugin name, author, description, or tag. Click a plugin to see its full description, version, author, and other details on the right panel.
+
+## Installing a plugin
+
+<Steps>
+  <Step title="Find a plugin">
+    Open **File > Plugins** and browse or search the **Available** tab.
+  </Step>
+  <Step title="Review the details">
+    Click the plugin to read its description and check its compatibility. Incompatible plugins (for example, desktop-only plugins when using the web app) are flagged in the list.
+  </Step>
+  <Step title="Install">
+    Click **Install**. The plugin downloads and loads immediately — no restart required.
+  </Step>
+</Steps>
+
+<Warning>
+  Installing many plugins increases the chance of compatibility issues. Only install plugins you actively use.
+</Warning>
+
+## Plugin categories
+
+Plugins are tagged to help you find what you need. Common tags include:
+
+<CardGroup cols={2}>
+  <Card title="Formats" icon="file">
+    Add support for additional model formats used by game engines, CAD tools, or other 3D applications.
+  </Card>
+  <Card title="Export" icon="arrow-up-from-bracket">
+    Custom exporters that format or package model data for specific games or pipelines.
+  </Card>
+  <Card title="Minecraft" icon="cube">
+    Tools and formats specifically for Minecraft Java or Bedrock edition content creation.
+  </Card>
+  <Card title="Texture" icon="image">
+    Procedural texture generators, additional paint tools, and texture management utilities.
+  </Card>
+  <Card title="Animation" icon="play">
+    Extensions to the animation system, including additional curve types or batch tools.
+  </Card>
+  <Card title="Workflow" icon="list-check">
+    Batch operations, model validators, and other productivity helpers.
+  </Card>
+</CardGroup>
+
+## Managing installed plugins
+
+From the **Installed** tab in **File > Plugins**, you can:
+
+- **Disable / enable** — click **Disable** to unload a plugin without removing it. Click **Enable** to reload it. The plugin remains installed and reactivates on the next restart unless you disable it again.
+- **Uninstall** — click **Uninstall** to remove the plugin permanently. The plugin file is deleted from disk.
+- **Reload** — for side-loaded (file-based) plugins in the desktop app, a **Reload** button reruns the plugin file without restarting Blockbench. Useful during development.
+
+## Plugin compatibility
+
+Each plugin declares a minimum and maximum supported Blockbench version. When your version of Blockbench falls outside that range, the plugin is marked as incompatible in the store and cannot be installed. If you are running an older version, updating Blockbench usually resolves compatibility issues.
+
+Plugins also declare whether they run in the **desktop app**, the **web app**, or **both**. A plugin marked desktop-only will be unavailable when you use Blockbench in a browser.
+
+## Side-loading plugins from a file
+
+You can load a plugin directly from a `.js` file on your computer, bypassing the store. This is useful for private plugins or testing a plugin you are developing.
+
+<Steps>
+  <Step title="Open the plugin browser">
+    Go to **File > Plugins**.
+  </Step>
+  <Step title="Load from file">
+    Click the **Load Plugin from File** button in the top bar of the plugin browser, then select a `.js` file.
+
+    Blockbench will ask you to confirm loading code from an external file. Click **OK** to proceed.
+  </Step>
+</Steps>
+
+Side-loaded plugins are marked with a **Local** tag in the plugin list and show a different icon. In the desktop app, Blockbench remembers the file path and reloads the plugin at startup as long as the file still exists.
+
+<Note>
+  You can also load a plugin from a URL using the **Load Plugin from URL** button. Like file-based plugins, URL-based plugins are tagged **Remote** in the list.
+</Note>
+
+## Plugin updates
+
+When a store plugin has a newer version available, Blockbench downloads the update automatically the next time you open the application while online. You do not need to manually check for updates.
+
+## Writing your own plugin
+
+To create a plugin, see the [Plugin Development](/plugins/introduction) section of this documentation. The Blockbench plugin API gives you access to formats, actions, dialogs, panels, events, and more.

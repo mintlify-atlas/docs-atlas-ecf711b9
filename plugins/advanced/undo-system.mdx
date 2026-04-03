@@ -1,0 +1,217 @@
+---
+title: "Undo system"
+description: "Integrate your plugin's model changes with Blockbench's undo and redo history using Undo.initEdit and Undo.finishEdit."
+---
+
+Blockbench has a per-project undo/redo stack. Every model-changing operation you perform in a plugin must be wrapped in `Undo.initEdit()` and `Undo.finishEdit()` so users can reverse your changes with Ctrl+Z.
+
+## Core pattern
+
+```javascript
+Undo.initEdit({ elements: Cube.selected });
+
+// Make your changes here
+Cube.selected.forEach(cube => {
+  cube.origin[0] += 1;
+});
+
+Undo.finishEdit('Move Cubes');
+Canvas.updateView({ elements: Cube.selected, element_aspects: { transform: true } });
+```
+
+The two calls bracket the change:
+
+- **`Undo.initEdit(aspects)`** — call before making any changes. Blockbench takes a snapshot of the current state for the `before` half of the undo entry.
+- **`Undo.finishEdit(action_name, aspects?)`** — call after all changes are complete. Blockbench takes a second snapshot for the `post` half, then pushes the entry onto the history stack.
+
+The `action_name` string appears in **Edit > Edit History** so users can identify what each undo step does.
+
+## Aspects
+
+The `aspects` object tells the undo system what state to capture. Pass only the aspects that actually change — capturing more than necessary wastes memory and can slow down undo/redo.
+
+| Aspect | Value | What it saves |
+|---|---|---|
+| `elements` | `OutlinerElement[]` | Per-element property snapshots (geometry, faces, etc.) |
+| `outliner` | `true` | The full outliner tree structure (parent/child relationships) |
+| `groups` | `Group[]` | Specific group property snapshots |
+| `textures` | `Texture[]` | Texture pixel data and metadata |
+| `animations` | `Animation[]` | Animation keyframe data |
+| `keyframes` | `Keyframe[]` | Specific keyframe snapshots |
+| `uv_mode` | `true` | UV projection mode and texture dimensions |
+| `selection` | `true` | Current selection state |
+
+Combine aspects when an operation changes multiple things at once:
+
+```javascript
+// An operation that moves elements and changes the outliner hierarchy
+Undo.initEdit({ elements: Cube.selected, outliner: true });
+```
+
+### Elements example
+
+```javascript
+Undo.initEdit({ elements: Cube.selected });
+
+Cube.selected.forEach(cube => {
+  cube.from[1] += 2;
+  cube.to[1] += 2;
+});
+
+Undo.finishEdit('Move Up');
+Canvas.updateView({ elements: Cube.selected, element_aspects: { transform: true } });
+```
+
+### Outliner structure example
+
+Use `{ outliner: true }` when your operation adds, removes, or reparents elements:
+
+```javascript
+Undo.initEdit({ outliner: true });
+
+let newCube = new Cube({ name: 'generated_cube' }).init();
+
+Undo.finishEdit('Add Generated Cube');
+```
+
+### Texture example
+
+```javascript
+let texture = Texture.getDefault();
+if (!texture) return;
+
+Undo.initEdit({ textures: [texture] });
+
+// Paint pixels onto the texture canvas
+let ctx = texture.canvas.getContext('2d');
+ctx.fillStyle = '#ff0000';
+ctx.fillRect(0, 0, 16, 16);
+texture.updateChanges();
+
+Undo.finishEdit('Fill Red');
+```
+
+### Animation example
+
+```javascript
+Undo.initEdit({ animations: [Animation.selected] });
+
+Animation.selected.length += 20;
+
+Undo.finishEdit('Extend Animation');
+```
+
+## Updating the viewport
+
+After finishing an edit, call `Canvas.updateView()` to refresh the 3D viewport. Pass `elements` and `element_aspects` to limit the update to only what changed:
+
+```javascript
+Canvas.updateView({
+  elements: Cube.selected,
+  element_aspects: {
+    transform: true,  // position, rotation, scale
+    geometry: true,   // shape changes
+    faces: true,      // texture/material changes
+    uv: true,         // UV coordinate changes
+  }
+});
+```
+
+Calling `Canvas.updateView()` without arguments triggers a full scene update, which is slower. Be specific when you can.
+
+## Canceling an edit
+
+If something goes wrong after `initEdit` but before `finishEdit`, call `Undo.cancelEdit()` to discard the pending snapshot without pushing to the history:
+
+```javascript
+Undo.initEdit({ elements: Cube.selected });
+
+try {
+  // ... risky operation ...
+  Undo.finishEdit('Risky Change');
+} catch (err) {
+  Undo.cancelEdit(true); // pass true to revert changes
+  console.error('Edit failed:', err);
+}
+```
+
+Pass `true` to `cancelEdit` to also revert the element state to what it was when `initEdit` was called.
+
+## Using the amend pattern
+
+For actions that offer a live-adjustable parameter (like a numeric slider), Blockbench provides `Undo.amendEdit()`. This creates a floating form in the viewport. Each time the user changes the form values, it undoes the previous step and re-applies the operation with the new parameters.
+
+```javascript
+Undo.initEdit({ elements: Cube.selected });
+let initial_offset = 1;
+
+function applyOffset(value) {
+  Cube.selected.forEach(cube => {
+    cube.origin[0] += value;
+  });
+  Undo.finishEdit('Offset Cubes');
+}
+
+applyOffset(initial_offset);
+
+Undo.amendEdit(
+  { offset: { type: 'number', value: initial_offset, label: 'Offset' } },
+  ({ offset }) => {
+    Undo.initEdit({ elements: Cube.selected });
+    applyOffset(offset);
+  }
+);
+```
+
+<Warning>
+`Blockbench.edit()` is a deprecated helper that previously wrapped model changes. Always use `Undo.initEdit()` / `Undo.finishEdit()` directly. The deprecated `cubes` aspect key has also been removed — use `elements` instead.
+</Warning>
+
+## Selecting elements after an edit
+
+Selection changes are tracked separately from model edits. To record that your operation also changed the selection, add `selection: true` to the aspects object:
+
+```javascript
+Undo.initEdit({ elements: Cube.selected, outliner: true, selection: true });
+
+let cube = new Cube({ name: 'new_cube' }).init();
+cube.select();
+
+Undo.finishEdit('Add and Select Cube');
+```
+
+## Complete example
+
+This example scales the selected cubes uniformly and registers the change in the undo history:
+
+```javascript
+new Action('scale_selected', {
+  name: 'Scale Selected x2',
+  icon: 'open_in_full',
+  condition: () => Cube.hasSelected(),
+  click() {
+    Undo.initEdit({ elements: Cube.selected });
+
+    Cube.selected.forEach(cube => {
+      let cx = (cube.from[0] + cube.to[0]) / 2;
+      let cy = (cube.from[1] + cube.to[1]) / 2;
+      let cz = (cube.from[2] + cube.to[2]) / 2;
+      let hx = (cube.to[0] - cube.from[0]) / 2;
+      let hy = (cube.to[1] - cube.from[1]) / 2;
+      let hz = (cube.to[2] - cube.from[2]) / 2;
+      cube.from[0] = cx - hx * 2;
+      cube.from[1] = cy - hy * 2;
+      cube.from[2] = cz - hz * 2;
+      cube.to[0] = cx + hx * 2;
+      cube.to[1] = cy + hy * 2;
+      cube.to[2] = cz + hz * 2;
+    });
+
+    Undo.finishEdit('Scale Selected x2');
+    Canvas.updateView({
+      elements: Cube.selected,
+      element_aspects: { transform: true, geometry: true }
+    });
+  }
+});
+```

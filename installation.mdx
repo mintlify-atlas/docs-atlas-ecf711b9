@@ -1,0 +1,117 @@
+---
+title: "Installation"
+description: "Download and install Blockbench on Windows, macOS, or Linux, or use it directly in your browser."
+keywords: ["blockbench", "install", "download", "windows", "macos", "linux", "web app"]
+---
+
+## Desktop app
+
+Download the Blockbench desktop app from [blockbench.net/downloads](https://www.blockbench.net/downloads). The installer is available for Windows, macOS, and Linux.
+
+<Tabs>
+  <Tab title="Windows">
+    Download the NSIS installer (`.exe`). Run it and follow the on-screen prompts. You can choose the installation directory during setup.
+
+    Available for `x64` and `arm64` architectures.
+
+    After installation, `.bbmodel` files will automatically open in Blockbench when double-clicked.
+  </Tab>
+  <Tab title="macOS">
+    Download the DMG file (`.dmg`) for your chip type:
+
+    - **Apple Silicon (M1 and later):** download the `arm64` build
+    - **Intel Mac:** download the `x64` build
+
+    Open the DMG, drag **Blockbench** to your **Applications** folder, and launch it from there.
+
+    <Note>
+      On first launch, macOS may show a security prompt. Open **System Settings → Privacy & Security** and click **Open Anyway** to proceed.
+    </Note>
+  </Tab>
+  <Tab title="Linux">
+    Three package formats are available:
+
+    | Format | When to use |
+    |--------|-------------|
+    | `.deb` | Debian, Ubuntu, and derivatives |
+    | `.rpm` | Fedora, openSUSE, and derivatives |
+    | `AppImage` | Any Linux distribution |
+
+    For the AppImage, make it executable before running:
+
+    ```bash
+    chmod +x Blockbench_*.AppImage
+    ./Blockbench_*.AppImage
+    ```
+  </Tab>
+</Tabs>
+
+## System requirements
+
+Blockbench runs on any modern operating system with hardware-accelerated rendering. No dedicated GPU is required — integrated graphics are sufficient for most models.
+
+| Requirement | Minimum |
+|-------------|---------|
+| Operating system | Windows 10, macOS 11, or a current Linux distribution |
+| RAM | 4 GB |
+| Storage | 200 MB free disk space |
+
+## Web app
+
+The web app is available at [web.blockbench.net](https://web.blockbench.net). Open it in any modern browser — no download or account required.
+
+<Info>
+  The web app has the same modeling and animation tools as the desktop app. The main difference is file access: the web app uses browser-based file dialogs instead of native file system integration.
+</Info>
+
+### Install as a PWA
+
+You can install the web app as a Progressive Web App (PWA) to get a standalone window and offline access. In Chrome or Edge, click the install icon in the address bar. In Firefox, this option is not available.
+
+## File associations
+
+After installing the desktop app, `.bbmodel` files are registered as **Blockbench Project** files and will open automatically in Blockbench when double-clicked. JSON model files (`.json`) used by Minecraft are also associated with Blockbench.
+
+## Running from source
+
+If you want to run Blockbench from the source code — for example, to contribute a fix or test a change — follow these steps.
+
+<Info>
+  **Prerequisites:** Node.js 20 or higher. Download from [nodejs.org](https://nodejs.org).
+</Info>
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/JannisX11/blockbench.git
+    cd blockbench
+    ```
+  </Step>
+  <Step title="Install dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+  <Step title="Run Blockbench">
+    <Tabs>
+      <Tab title="Desktop (Electron)">
+        ```bash
+        npm run dev
+        ```
+
+        This starts Blockbench as a desktop app with hot-reload enabled.
+      </Tab>
+      <Tab title="Web app">
+        ```bash
+        npm run serve
+        ```
+
+        Open [http://localhost:3000](http://localhost:3000) in your browser.
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+<Warning>
+  The source repository is for development use. For day-to-day modeling, download the pre-built app from the website instead.
+</Warning>

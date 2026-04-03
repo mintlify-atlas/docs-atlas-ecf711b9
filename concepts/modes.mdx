@@ -1,0 +1,105 @@
+---
+title: "Editor modes"
+description: "Blockbench has several editor modes that change the available tools, panels, and toolbars. Switching modes is how you move between modeling, painting, animating, and configuring display settings."
+keywords: ["modes", "edit mode", "paint mode", "animation mode", "display mode", "mode selector"]
+---
+
+Blockbench organizes its tools into distinct **editor modes**. Each mode shows and hides different panels, toolbars, and tools to keep the interface focused on the current task. You switch modes using the **mode selector** buttons in the top-left of the interface (desktop) or through the mobile mode menu button.
+
+The modes available for a project depend on the active [model format](/concepts/model-formats). Each mode is gated by a corresponding format feature flag (`edit_mode`, `paint_mode`, `animation_mode`, `display_mode`). Edit mode and paint mode are enabled by default for all formats; animation mode and display mode must be explicitly enabled by the format.
+
+## Mode overview
+
+<AccordionGroup>
+  <Accordion title="Edit mode (default)">
+    **Edit mode** is the starting mode when you open or create a project. It provides all tools for building and modifying the model geometry.
+
+    **Active tools and panels:**
+    - Move, rotate, resize, and inflate tools for elements
+    - Add element actions (cube, mesh, group, locator, etc.)
+    - **Outliner** panel for managing the element hierarchy
+    - **UV** panel for assigning and editing texture coordinates
+    - All element toggles in the Outliner (export, shade, auto UV, mirror UV)
+
+    **Keyboard shortcut:** Configured per-keybind; default tool is the **Move tool**.
+
+    <Note>
+      Edit mode is always available as long as the format has `edit_mode: true`, which is the default for every built-in format.
+    </Note>
+  </Accordion>
+  <Accordion title="Paint mode">
+    **Paint mode** activates the texture painting workflow. The 3D viewport switches to a pixel-grid overlay and the UV panel becomes a paint canvas.
+
+    **Active tools and panels:**
+    - **Brush** (default tool), **Fill**, **Eraser**, **Color picker**, **Draw shape** tools
+    - Brush size and opacity sliders in the toolbar
+    - **Color** panel with HSV / RGB sliders and a color history
+    - **Textures** panel for switching the active texture
+    - **UV** panel in paint mode (showing the flat 2D texture)
+    - The 3D grid is hidden while Paint mode is active
+
+    You can paint on the 3D model surface directly, and the strokes are projected onto the UV layout in real time.
+
+    **Condition:** Available when `Format.paint_mode` is `true` (default for all formats).
+  </Accordion>
+  <Accordion title="Animation mode">
+    **Animation mode** opens the timeline and keyframe editing tools. It is available in formats with `animation_mode: true`, such as Bedrock Entity and Generic Model.
+
+    **Active tools and panels:**
+    - **Timeline** panel at the bottom of the interface with a scrubber, playback controls, and keyframe tracks
+    - Keyframe selection and editing tools
+    - **Animations** panel listing all animations in the project
+    - The **Outliner** hides cube and mesh nodes, showing only groups (bones), null objects, and other animatable nodes
+    - Bone transform handles for translating, rotating, and scaling bones at the current time
+
+    In animation mode you select a bone in the Outliner or viewport, then move/rotate/scale it to create keyframes on the timeline. Keyframe values can be plain numbers or Molang expressions.
+
+    **Condition:** Available when `Format.animation_mode` is `true`.
+
+    <Tip>
+      Animation mode hides cube and mesh nodes from the Outliner to reduce visual clutter when working with complex rigs. The geometry is still visible in the viewport.
+    </Tip>
+  </Accordion>
+  <Accordion title="Display mode">
+    **Display mode** is specific to formats that need to configure how a model appears in different in-game rendering slots. It is available in formats with `display_mode: true`, including **Java Block/Item** and **Bedrock Block**.
+
+    In Java Block/Item models, display mode lets you configure the model's transformation (position, rotation, scale) for each of the following slots:
+
+    | Slot | Description |
+    |---|---|
+    | Third-person right hand | How the item appears when held in the right hand from another player's perspective |
+    | Third-person left hand | Same, left hand |
+    | First-person right hand | In-hand view, right hand |
+    | First-person left hand | In-hand view, left hand |
+    | Head | Worn as a helmet |
+    | Ground | Dropped on the floor |
+    | Frame | Displayed in an item frame |
+    | GUI | Inventory slot icon |
+
+    Each slot has a small preview in the display mode interface. Select a slot, then drag in the viewport to adjust the model transform for that slot. You can also apply built-in presets or save custom presets.
+
+    **Condition:** Available when `Format.display_mode` is `true`.
+  </Accordion>
+</AccordionGroup>
+
+## Switching modes
+
+On **desktop**, the mode selector is a row of icon buttons in the top-left corner of the window. Only modes that are available for the current format are shown. Click a mode button to switch immediately.
+
+On **mobile**, tap the mode switcher button in the menu bar to open a dropdown list of available modes.
+
+<Note>
+  If the currently active mode becomes unavailable (e.g., because you converted the project to a format that does not support it), Blockbench automatically falls back to **Paint mode** (or **Edit mode** if paint mode is also unavailable).
+</Note>
+
+## How modes affect the interface
+
+Each mode transition triggers `onSelect` and `onUnselect` callbacks defined on the `Mode` object. These callbacks:
+
+- Show or hide relevant panels (e.g., the timeline appears only in Animation mode)
+- Switch the active toolbar set
+- Update the UV editor layout (Edit mode shows UV coordinates; Paint mode shows the paint canvas)
+- Update the Outliner to show or hide node types via `hidden_node_types`
+- Reset the active tool to the mode's `default_tool` if the previously selected tool is not valid in the new mode
+
+The `document.body` attribute `mode` is set to the mode ID (`edit`, `paint`, `animate`, `display`) so CSS can target mode-specific layout changes.

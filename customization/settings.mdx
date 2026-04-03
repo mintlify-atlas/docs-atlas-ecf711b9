@@ -1,0 +1,114 @@
+---
+title: "Settings"
+description: "Configure Blockbench's behavior with settings, keybindings, toolbar customization, and settings profiles."
+---
+
+Settings let you control how Blockbench behaves: from viewport rendering and file handling to mouse sensitivity and the UI language. You can also create named profiles to switch between different configurations quickly.
+
+## Opening settings
+
+Go to **File > Preferences > Settings** to open the Settings dialog. Settings are organized into categories listed in the sidebar.
+
+## Settings categories
+
+<AccordionGroup>
+  <Accordion title="General">
+    Global options such as your display name, language, and behavior when Blockbench starts. Settings here apply across all projects and formats.
+  </Accordion>
+  <Accordion title="Interface">
+    Controls the visual layout of the application, including UI scale, font size, and how panels are arranged. The active theme is also set here (see [Themes](/customization/themes)).
+  </Accordion>
+  <Accordion title="Rendering">
+    Viewport display settings such as anti-aliasing, shadows, background color, grid visibility, and other 3D rendering options. Changes apply immediately to open viewports.
+  </Accordion>
+  <Accordion title="Saving">
+    Auto-save frequency, backup behavior, and the directory where backup files are stored.
+  </Accordion>
+  <Accordion title="Files">
+    Default export paths, file associations, and how Blockbench handles recently opened files.
+  </Accordion>
+  <Accordion title="Controls">
+    Mouse sensitivity, scroll speed, and trackpad settings. Adjust these if the default feel is too fast or too slow for your hardware.
+  </Accordion>
+</AccordionGroup>
+
+## Resetting a setting to its default
+
+Each setting has a reset button. Click the button next to a control in the Settings dialog to restore that setting to its default value without affecting others.
+
+## Keybindings
+
+You can reassign keyboard shortcuts for any action in Blockbench.
+
+<Steps>
+  <Step title="Open keybindings">
+    Go to **File > Preferences > Keybindings**.
+  </Step>
+  <Step title="Find an action">
+    Use the search bar to filter actions by name. You can also browse by category.
+  </Step>
+  <Step title="Reassign the keybind">
+    Click the keybind field next to the action, then press the key combination you want to assign. Blockbench warns you if the combination is already used by another action.
+  </Step>
+</Steps>
+
+<Note>
+  Keybinds are saved automatically and persist across sessions.
+</Note>
+
+## Toolbar customization
+
+Each toolbar in Blockbench can be rearranged to fit your workflow.
+
+<Steps>
+  <Step title="Enter customization mode">
+    Right-click any toolbar to open its context menu, then select **Customize**.
+  </Step>
+  <Step title="Rearrange tools">
+    Drag tools to reorder them. You can move a tool to a different position or drag it out of the toolbar to remove it.
+  </Step>
+  <Step title="Add tools back">
+    Drag items from the available tools list on the right into the toolbar.
+  </Step>
+  <Step title="Exit customization mode">
+    Click anywhere outside the toolbar or press **Escape** to save your changes and return to normal mode.
+  </Step>
+</Steps>
+
+## Settings profiles
+
+Settings profiles let you save different configurations and switch between them. This is useful if you work with multiple formats or workflows that need different settings — for example, Minecraft bedrock models vs. generic low-poly work.
+
+### Creating a profile
+
+<Steps>
+  <Step title="Open the profile menu">
+    In the Settings dialog, click the profile button in the title bar (it shows the active profile name or a default icon).
+  </Step>
+  <Step title="Add a new profile">
+    Select **Add Profile** from the menu.
+  </Step>
+  <Step title="Name and configure the profile">
+    Give the profile a name and choose a color for visual identification. You can also set a condition that activates the profile automatically.
+  </Step>
+</Steps>
+
+### Activation conditions
+
+A profile can activate in one of three ways:
+
+| Condition | Behavior |
+|---|---|
+| **Selectable** | You switch to it manually from the profile menu |
+| **Format** | Activates automatically when a project uses the specified model format |
+| **File path** | Activates when the open project's save or export path matches a regular expression |
+
+### Overriding settings per profile
+
+While a profile is active in the Settings dialog, any setting you change is stored in that profile rather than globally. Settings not overridden in the profile fall back to the global (master) value.
+
+To clear a profile override for a specific setting and restore the global value, right-click the setting and select **Reset to default**.
+
+<Tip>
+  Format-based and file-path-based profiles activate automatically without any manual switching, making them ideal for project-specific rendering or export preferences.
+</Tip>

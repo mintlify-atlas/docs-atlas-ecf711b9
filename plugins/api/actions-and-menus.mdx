@@ -1,0 +1,332 @@
+---
+title: "Actions and menus"
+description: "Reference for Action, Tool, Toggle, and other bar items, plus the MenuBar API."
+---
+
+Actions are the primary way plugins add interactive UI to Blockbench. An `Action` is a clickable button that can appear in toolbars, menus, and the action search. Related classes — `Tool`, `Toggle`, `NumSlider`, `BarSelect`, and `BarText` — share the same base infrastructure.
+
+All bar items are automatically registered in the global `BarItems` record by their ID.
+
+---
+
+## Condition
+
+The `condition` option controls when a bar item is available and visible. It can be:
+
+- **`boolean`** — a static value; `false` permanently disables the item
+- **`() => boolean`** — a function evaluated at trigger time
+- **`object`** — an object with `modes` (array of mode IDs) and/or `formats` (array of format IDs) that must be active for the item to be enabled
+
+```javascript
+// Only active in edit mode with the bedrock format
+condition: {
+  modes: ['edit'],
+  formats: ['bedrock_block'],
+}
+```
+
+---
+
+## Action
+
+`Action` is a clickable bar item. It runs a function when triggered, and can be placed in toolbars, menus, and assigned a keybinding.
+
+```typescript
+new Action(id: string, options: ActionOptions)
+```
+
+<ParamField path="id" type="string" required>
+  Unique ID for the action. Used to reference it from `BarItems`, menus, and toolbars.
+</ParamField>
+
+<ParamField path="options" type="ActionOptions" required>
+  <Expandable title="ActionOptions">
+    <ParamField path="name" type="string">
+      Display name. Falls back to the `action.<id>` translation key.
+    </ParamField>
+    <ParamField path="description" type="string">
+      Short description shown in tooltips and the action search.
+    </ParamField>
+    <ParamField path="icon" type="string | (() => string)">
+      Icon string. Accepts Material Icons names, Font Awesome classes (`fa-save`), Icomoon classes (`icon-blockbench`), or data URL images.
+    </ParamField>
+    <ParamField path="color" type="string">
+      Icon color. Accepts a CSS color string, or an axis letter (`'x'`, `'y'`, `'z'`) to use the corresponding axis color.
+    </ParamField>
+    <ParamField path="click" type="(event?: Event) => void" required>
+      Function to run when the action is triggered.
+    </ParamField>
+    <ParamField path="condition" type="boolean | (() => boolean) | object">
+      Controls when the action is active. See [Condition](#condition) above.
+    </ParamField>
+    <ParamField path="keybind" type="Keybind">
+      Default keybinding. Users can override this in Blockbench's keybinding settings.
+    </ParamField>
+    <ParamField path="category" type="string">
+      Category for the action search and keybinding settings. Defaults to `'misc'`.
+    </ParamField>
+    <ParamField path="label" type="boolean">
+      When `true`, shows the action name as an inline label in toolbars.
+    </ParamField>
+    <ParamField path="children" type="MenuItem[] | ((context: any) => MenuItem[])">
+      Sub-items that appear when the action is used as a menu parent.
+    </ParamField>
+    <ParamField path="side_menu" type="Menu | ToolConfig | Dialog">
+      A secondary menu opened by a small arrow button next to the action in toolbars.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Methods
+
+**`action.trigger(event?)`** — Programmatically triggers the action. Checks the condition first. Returns `true` if the action ran.
+
+**`action.delete()`** — Removes the action from `BarItems`, all toolbars, and all menus it was added to.
+
+**`action.setIcon(icon)`** — Updates the icon at runtime.
+
+**`action.setName(name)`** — Updates the display name at runtime.
+
+---
+
+## Tool
+
+`Tool` extends `Action`. When triggered it becomes the active tool (selected state), rather than running and returning. Examples: Move tool, Paint brush.
+
+```typescript
+new Tool(id: string, options: ToolOptions)
+```
+
+`ToolOptions` extends `ActionOptions` with the following additional fields:
+
+<ParamField path="modes" type="string[]">
+  Array of mode IDs (`'edit'`, `'paint'`, etc.) in which the tool is available.
+</ParamField>
+
+<ParamField path="selectFace" type="boolean">
+  When `true`, clicking a face in the viewport selects that face.
+</ParamField>
+
+<ParamField path="selectElements" type="boolean" default="true">
+  When `false`, clicking elements in the viewport does not select them.
+</ParamField>
+
+<ParamField path="cursor" type="string">
+  CSS cursor to show while this tool is active.
+</ParamField>
+
+<ParamField path="paintTool" type="boolean">
+  Mark the tool as a paint tool. Enables UV canvas interactions.
+</ParamField>
+
+<ParamField path="brush" type="BrushOptions">
+  Brush configuration. When provided, enables pixel painting with `changePixel`, `onStrokeStart`, `onStrokeMove`, and `onStrokeEnd` callbacks.
+</ParamField>
+
+<ParamField path="onSelect" type="() => void">
+  Called when the tool is selected.
+</ParamField>
+
+<ParamField path="onUnselect" type="() => void">
+  Called when a different tool is selected.
+</ParamField>
+
+<ParamField path="onCanvasClick" type="(raycast_data: RaycastResult) => void">
+  Called when the user clicks in the 3D viewport with this tool active.
+</ParamField>
+
+### Methods
+
+**`tool.select()`** — Makes this the active tool.
+
+**`tool.delete()`** — Removes the tool from all registrations.
+
+---
+
+## Toggle
+
+`Toggle` extends `Action` with an on/off boolean state. The icon changes to a checkbox to reflect the current value.
+
+```typescript
+new Toggle(id: string, options: ToggleOptions)
+```
+
+<ParamField path="options" type="ToggleOptions" required>
+  <Expandable title="ToggleOptions">
+    <ParamField path="icon" type="string | (() => string)" required>
+      Icon displayed when the toggle is active.
+    </ParamField>
+    <ParamField path="default" type="boolean" default="false">
+      Initial value of the toggle.
+    </ParamField>
+    <ParamField path="save_on_restart" type="boolean">
+      When `true`, the value is persisted in `localStorage` and restored on next load.
+    </ParamField>
+    <ParamField path="linked_setting" type="string">
+      ID of a Blockbench setting. The toggle reads and writes that setting's value.
+    </ParamField>
+    <ParamField path="onChange" type="(value: boolean) => void">
+      Called whenever the value changes.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+**`toggle.value`** — Current boolean state.
+
+**`toggle.set(value)`** — Programmatically set the toggle state.
+
+---
+
+## NumSlider
+
+A draggable numeric input displayed in toolbars.
+
+```typescript
+new NumSlider(id: string, options: NumSliderOptions)
+```
+
+<ParamField path="options" type="NumSliderOptions" required>
+  <Expandable title="NumSliderOptions">
+    <ParamField path="settings" type="object">
+      <Expandable title="settings">
+        <ParamField path="default" type="number">
+          Default value.
+        </ParamField>
+        <ParamField path="min" type="number">
+          Minimum value.
+        </ParamField>
+        <ParamField path="max" type="number">
+          Maximum value.
+        </ParamField>
+        <ParamField path="step" type="number">
+          Increment step.
+        </ParamField>
+        <ParamField path="show_bar" type="boolean">
+          Show a percentage fill bar behind the number.
+        </ParamField>
+      </Expandable>
+    </ParamField>
+    <ParamField path="sensitivity" type="number" default="30">
+      Pixels per step when dragging.
+    </ParamField>
+    <ParamField path="onChange" type="(value: number, event?: Event) => void">
+      Called when the value changes.
+    </ParamField>
+    <ParamField path="onBefore" type="() => void">
+      Called before a drag interaction begins. Use this to open an undo scope.
+    </ParamField>
+    <ParamField path="onAfter" type="(difference?: number) => void">
+      Called after a drag interaction ends. Use this to close the undo scope.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+---
+
+## BarSelect
+
+A dropdown select element for toolbars.
+
+```typescript
+new BarSelect(id: string, options: BarSelectOptions)
+```
+
+<ParamField path="options" type="BarSelectOptions" required>
+  <Expandable title="BarSelectOptions">
+    <ParamField path="options" type="Record<string, string | boolean | object>" required>
+      Map of option keys to display names or option objects with `name` and optional `condition`.
+    </ParamField>
+    <ParamField path="value" type="string">
+      Initially selected key.
+    </ParamField>
+    <ParamField path="onChange" type="(self: BarSelect, event?: Event) => void">
+      Called when the selected value changes.
+    </ParamField>
+    <ParamField path="icon_mode" type="boolean">
+      When `true`, renders icon buttons side by side instead of a dropdown.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+---
+
+## Adding actions to menus
+
+### `MenuBar.addAction(action, path)`
+
+Adds an action to the menu bar. The `path` is a dot-separated string identifying the target menu and optional location:
+
+```javascript
+// Add to the top level of the Tools menu
+MenuBar.addAction(myAction, 'tools');
+
+// Add to the Filter sub-menu within Tools
+MenuBar.addAction(myAction, 'tools.filter');
+```
+
+### `MenuBar.removeAction(path)`
+
+Removes an action previously added with `addAction`. The path must include the menu and the action ID:
+
+```javascript
+MenuBar.removeAction('tools.my_plugin_action');
+```
+
+---
+
+## BarItems global
+
+Every registered bar item is accessible by ID:
+
+```javascript
+const action = BarItems['my_plugin_action'];
+```
+
+---
+
+## Complete example
+
+```javascript
+BBPlugin.register('my_plugin', {
+  title: 'My Plugin',
+  author: 'Author',
+  description: 'Example with Action and Toggle.',
+  icon: 'extension',
+  version: '1.0.0',
+  variant: 'both',
+
+  onload() {
+    this.action = new Action('my_plugin_greet', {
+      name: 'Greet User',
+      description: 'Shows a greeting.',
+      icon: 'waving_hand',
+      category: 'my_plugin',
+      condition: { modes: ['edit'] },
+      click() {
+        Blockbench.showQuickMessage('Hello from My Plugin!');
+      },
+    });
+
+    this.toggle = new Toggle('my_plugin_show_grid', {
+      name: 'Show Custom Grid',
+      icon: 'grid_on',
+      default: true,
+      onChange(value) {
+        // react to toggle change
+      },
+    });
+
+    MenuBar.addAction(this.action, 'tools');
+    MenuBar.addAction(this.toggle, 'view');
+  },
+
+  onunload() {
+    this.action.delete();
+    this.toggle.delete();
+  },
+});
+```
+
+<Warning>
+Always call `.delete()` on every action, tool, and toggle in `onunload`. Not doing so causes the item to remain registered after the plugin is unloaded, which produces duplicate IDs and unexpected behavior on reload.
+</Warning>

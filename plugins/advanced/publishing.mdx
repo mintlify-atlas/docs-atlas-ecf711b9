@@ -1,0 +1,181 @@
+---
+title: "Publishing plugins"
+description: "Share your Blockbench plugin with the community through the official plugin store or by distributing the file directly."
+---
+
+Once your plugin is working, you can share it with other Blockbench users. There are two ways: submitting to the official plugin store, or sharing the `.js` file directly for side-loading.
+
+## The official plugin store
+
+The plugin store is a GitHub repository at [github.com/JannisX11/blockbench-plugins](https://github.com/JannisX11/blockbench-plugins). Users browse and install plugins directly inside Blockbench through **File > Plugins**. When you push an update, Blockbench notifies installed users automatically.
+
+### Folder structure
+
+Plugins submitted to the store use a folder-based layout:
+
+```
+plugins/
+└── your_plugin_id/
+    ├── your_plugin_id.js   # Required — the compiled plugin
+    ├── about.md            # Optional — extended description shown in the store
+    └── changelog.json      # Optional — version history
+```
+
+The folder name must match the plugin `id` you pass to `BBPlugin.register`.
+
+<Note>
+The folder-based layout is used when `new_repository_format` is `true` in your plugin options, or when `min_version` is `4.8.0` or higher. Blockbench sets this flag automatically based on `min_version`.
+</Note>
+
+### Required plugin metadata
+
+Set these fields in your `BBPlugin.register` call before submitting:
+
+```javascript
+BBPlugin.register('your_plugin_id', {
+  title: 'Your Plugin Name',
+  author: 'Your Name',
+  description: 'One sentence description shown in the plugin browser.',
+  icon: 'extension',
+  version: '1.0.0',
+  variant: 'both',
+  min_version: '4.10.0',
+  tags: ['Minecraft: Java Edition', 'Exporter'],
+  has_changelog: true,
+  website: 'https://yoursite.example.com',
+  repository: 'https://github.com/yourname/your-plugin',
+  bug_tracker: 'https://github.com/yourname/your-plugin/issues',
+  new_repository_format: true,
+
+  onload() { /* ... */ },
+  onunload() { /* ... */ }
+});
+```
+
+**Key metadata fields** (from `PluginOptions` in `js/plugin_loader.ts:115`):
+
+| Field | Description |
+|---|---|
+| `version` | Semantic version string, e.g. `'1.0.0'`. Bump this with every release. |
+| `min_version` | Minimum Blockbench version required to install the plugin. |
+| `max_version` | Maximum Blockbench version supported (optional). |
+| `tags` | Up to 3 classification strings shown as tags in the store. |
+| `website` | Link to your plugin's documentation or homepage. |
+| `repository` | Link to the source code repository. |
+| `bug_tracker` | URL where users can report issues. |
+| `has_changelog` | Set to `true` if you include a `changelog.json` file. |
+| `new_repository_format` | Set to `true` to use the folder-based structure. |
+
+### Changelog format
+
+If you set `has_changelog: true`, include a `changelog.json` next to your plugin file. The format maps version strings to release objects:
+
+```json
+{
+  "1.1.0": {
+    "title": "Better exports",
+    "author": "Your Name",
+    "date": "2025-01-15",
+    "categories": [
+      {
+        "title": "New features",
+        "list": [
+          "Added support for custom material names",
+          "Export now respects the locked flag"
+        ]
+      },
+      {
+        "title": "Bug fixes",
+        "list": [
+          "Fixed crash when exporting empty groups"
+        ]
+      }
+    ]
+  },
+  "1.0.0": {
+    "title": "Initial release",
+    "author": "Your Name",
+    "date": "2024-12-01",
+    "categories": [
+      {
+        "title": "Features",
+        "list": ["First release"]
+      }
+    ]
+  }
+}
+```
+
+### Submitting a pull request
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork [github.com/JannisX11/blockbench-plugins](https://github.com/JannisX11/blockbench-plugins) on GitHub.
+  </Step>
+  <Step title="Create your plugin folder">
+    Inside `plugins/`, create a folder named with your plugin ID and add your files.
+  </Step>
+  <Step title="Open a pull request">
+    Open a pull request against the `master` branch. Follow the contribution guidelines in the repository's `README.md`.
+  </Step>
+  <Step title="Wait for review">
+    A maintainer will review your plugin. Be prepared to make changes based on feedback before it is merged.
+  </Step>
+</Steps>
+
+### Versioning and updates
+
+Each time you release a new version:
+
+1. Bump the `version` string in your `BBPlugin.register` call.
+2. Add a new entry at the top of `changelog.json` if applicable.
+3. Open a pull request with the updated files.
+
+Blockbench compares the installed version against the store version and notifies users when an update is available.
+
+---
+
+## Side-loading (private distribution)
+
+Side-loading lets users install a plugin from a local file or URL without going through the store. This is the primary workflow during development and is also suitable for private or internal plugins.
+
+### Loading from a file
+
+Share the compiled `.js` file. Users load it by going to **File > Plugins**, then clicking **Load Plugin from File** at the top of the plugin browser.
+
+Blockbench prompts for confirmation before executing any side-loaded plugin.
+
+### Loading from a URL
+
+Users can also load a plugin from a URL by clicking **Load Plugin from URL** in the same location.
+
+<Warning>
+Side-loaded plugins are not reviewed by the store maintainers. Only load plugins from sources you trust.
+</Warning>
+
+---
+
+## TypeScript
+
+For larger plugins, TypeScript gives you type checking and autocomplete for the entire Blockbench API. Install the official type definitions:
+
+```bash
+npm install blockbench-types
+```
+
+Add a `jsconfig.json` for plain JavaScript projects:
+
+```json
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "types": ["blockbench-types"]
+  }
+}
+```
+
+For TypeScript, add `"blockbench-types"` to the `types` array in your `tsconfig.json`, then compile your plugin to a single `.js` file before submitting or side-loading.
+
+<Tip>
+The `BBPlugin` export in `js/plugin_loader.ts` is an alias for `Plugin`, both of which are available as globals. You can use either name — `BBPlugin.register(...)` and `Plugin.register(...)` are identical.
+</Tip>

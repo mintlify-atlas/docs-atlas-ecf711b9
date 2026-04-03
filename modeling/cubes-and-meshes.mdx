@@ -1,0 +1,134 @@
+---
+title: "Cubes and meshes"
+description: "Learn how to create and edit the two primary geometry types in Blockbench: cubes and meshes."
+---
+
+Blockbench has two element types for building 3D geometry: **cubes** and **meshes**. Cubes are rectangular boxes defined by two corner coordinates and are required for Minecraft formats. Meshes are free-form polygonal surfaces that give you full control over vertex positions, making them suitable for generic and organic models.
+
+## Cubes
+
+A cube is defined by a **from** point (the minimum XYZ corner) and a **to** point (the maximum XYZ corner). These two coordinates fully determine the size and position of the box in 3D space.
+
+### Adding a cube
+
+Click the **Add Cube** button in the toolbar, or go to **Edit > Add Cube**. The new cube appears at the position of the currently selected group's pivot point, or at the origin if no group is selected.
+
+### Cube properties
+
+When you select a cube, its properties appear in the right-side **Element** panel.
+
+| Property | Description |
+|---|---|
+| **From / To** | The minimum and maximum XYZ coordinates that define the cube's bounds. |
+| **Origin** | The pivot point used as the center of rotation. Move this to change which point the cube rotates around. |
+| **Rotation** | Rotation angles around each axis. In Minecraft formats (Java and Bedrock), rotation is limited to one axis at a time and snaps to 22.5° increments. Generic formats support free rotation on all axes. |
+| **Inflate** | Expands all faces outward by the given amount, without changing the From/To values. Useful for creating armor layers that sit slightly outside a base model. |
+
+<Note>
+In Minecraft Java Edition and Bedrock Edition formats, cubes can only be rotated on a single axis at a time. Attempting to rotate on a second axis will reset the first.
+</Note>
+
+### When to use cubes
+
+Cubes are the right choice when:
+
+- You are building a **Minecraft entity or block model** — these formats require cubes.
+- Your model has a blocky or voxel-like style.
+- You need Box UV mapping (the cross-shaped UV layout used by Minecraft).
+
+---
+
+## Meshes
+
+A mesh is made up of **vertices**, **edges**, and **faces**. Unlike cubes, meshes are not constrained to a rectangular box shape — you can move individual vertices anywhere, and faces can be triangles, quads, or n-gons.
+
+### Adding a mesh
+
+Click the **Add Mesh** button in the toolbar. Blockbench creates a new mesh with the default shape of a 4×4×4 cube, composed of six quad faces.
+
+<Note>
+Meshes are only available in formats that support them, such as the **Generic Model** format. They are not available in Minecraft Java Edition or Bedrock Edition formats.
+</Note>
+
+### Mesh selection modes
+
+Use the selection mode buttons in the toolbar to switch between sub-element editing levels:
+
+| Mode | What you select |
+|---|---|
+| **Object** | The entire mesh as a single unit. |
+| **Vertex** | Individual vertex points. |
+| **Edge** | Pairs of connected vertices. |
+| **Face** | Polygonal faces. |
+
+Switch modes to access different editing operations. For example, extrusion works in face mode, and merging works in vertex mode.
+
+### Mesh operations
+
+<AccordionGroup>
+  <Accordion title="Extrude">
+    Select one or more faces in face mode, then use **Mesh > Extrude Selection** to push new geometry outward from the selected faces. This is the primary way to build complex shapes from a starting cube mesh.
+  </Accordion>
+  <Accordion title="Inset">
+    Select faces in face mode and use **Mesh > Inset Selection** to create a smaller inset face inside the selection, useful for adding detail without changing the outer silhouette.
+  </Accordion>
+  <Accordion title="Loop cut">
+    In edge mode, use **Mesh > Loop Cut** to add an edge loop across the mesh, dividing existing faces to give you more geometry to work with.
+  </Accordion>
+  <Accordion title="Merge vertices">
+    Select two or more vertices in vertex mode and use **Mesh > Merge Vertices** to collapse them into a single point. Useful for cleaning up or welding geometry.
+  </Accordion>
+  <Accordion title="Create face">
+    Select three or more vertices in vertex mode and use **Mesh > Create Face** to generate a new polygon connecting them.
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Common operations (both element types)
+
+These operations work the same way on cubes and meshes.
+
+### Selecting elements
+
+- Click an element in the **viewport** or in the **Outliner** to select it.
+- Hold **Ctrl** and click to add to the selection.
+- Drag in the viewport to box-select multiple elements.
+
+### Transforming elements
+
+<Tabs>
+  <Tab title="Move">
+    Press **G** or use the **Move** tool in the toolbar. Drag to move freely, or type a numeric value after pressing **G** to move by an exact amount. You can also type values directly in the **From/To** (cube) or **Origin** (mesh) fields in the Element panel.
+  </Tab>
+  <Tab title="Rotate">
+    Press **R** or use the **Rotate** tool. Drag to rotate freely, or type a numeric angle. For cubes in Minecraft formats, rotation snaps to 22.5° increments on a single axis.
+  </Tab>
+  <Tab title="Scale">
+    Press **S** or use the **Scale** tool. Drag to scale the element. For cubes, this adjusts the From/To coordinates. For meshes in sub-element mode, this moves vertices relative to a center point.
+  </Tab>
+</Tabs>
+
+### Duplicating and deleting
+
+- Press **Ctrl+D** to duplicate the selected element. The copy is placed at the same position and added to the same group.
+- Press **Delete** to remove the selected element.
+
+---
+
+## Choosing between cubes and meshes
+
+<CardGroup cols={2}>
+  <Card title="Use cubes when..." icon="cube">
+    - Working with Minecraft Java or Bedrock formats
+    - Building blocky or voxel-style models
+    - You need Box UV layout
+    - You want simple, non-destructive geometry
+  </Card>
+  <Card title="Use meshes when..." icon="gem">
+    - Working with Generic Model or other free-form formats
+    - Building organic shapes, curved surfaces, or complex geometry
+    - You need full control over individual vertices
+    - The model doesn't need to run in Minecraft
+  </Card>
+</CardGroup>
